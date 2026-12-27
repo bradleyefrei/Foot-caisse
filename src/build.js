@@ -30,6 +30,7 @@ const pad=rep(L(921,943),
  ["bn('pause'),K('P / Échap','P / Esc'),K('P / Échap','P / Esc')","bn('pause'),K('P / Échap','P / Esc'),'—'"],["'H','H'","'H','—'"],["'G','G'","'G','—'"],["'R','R'","'R','—'"]);
 const css=rep(L(944,1001),["#pz button,#pb,#mb{transition","#menu #play,#menu #play2{background:linear-gradient(100deg,#ffb34a,#ff781e)!important}#pz button,#pb,#mb{transition"]);
 const hand=rep(L(1002,1034),
+ ["S.map=Object.assign({},DM);S.stick='left'","S.map=S.map2=Object.assign({},DM);S.stick='left'"],
  ["if(t.dataset.l!==undefined){S.lv=+t.dataset.l;LV=LVS[S.lv]}","if(t.dataset.l!==undefined){S.lv=+t.dataset.l;LV=LVS[S.lv]}"],
  ["$('camToggle').onclick=()=>{S.cam=S.cam?0:1;sv();updateArenaHud()};","$('camToggle').onclick=()=>{S.bc[0]^=1;sv();$('camToggle').blur()};\n$('fs').onclick=()=>{toggleFull();$('fs').blur()};"],
  ["else if(t.id==='mu')","else if(t.id==='cd')S.cd=+t.value;else if(t.id==='fv')S.fv=+t.value;else if(t.id==='rp')S.rep=t.checked?1:0;else if(t.id==='hd')S.hd=t.checked?1:0;\n  else if(t.id==='mu')"],
@@ -42,7 +43,7 @@ addEventListener('keydown',e=>{if(e.target&&['INPUT','SELECT','TEXTAREA'].includ
   if(e.code==='Escape'&&menuOpen&&started){menuOpen=false;$('menu').style.display='none'}else if(!e.repeat&&(e.code==='Escape'||e.code==='KeyP'))togglePause();
   if(play&&/^(Arrow|Space|Slash|Quote)/.test(e.code))e.preventDefault();if(play&&e.code==='Enter'&&e.target&&e.target.tagName==='BUTTON'&&!paused)e.preventDefault()});
 addEventListener('keyup',e=>{const c=e.code,w=35-(performance.now()-(kd[c]||0));if(w>0)setTimeout(()=>{keys[c]=0},w);else keys[c]=0});
-${L(205)}
+${src('pad.js')}${rep(L(205),['.filter(Boolean)}','.filter(Boolean).map(fixPad)}'])}
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;mouse[0]=mouse[2]=false;if(started&&!net.live&&!paused&&(state==='play'||state==='intro'))togglePause(true)});
 cv.addEventListener('pointerdown',e=>{if(started&&!homeOpen&&!menuOpen&&e.pointerType==='mouse')mouse[e.button]=true});
 addEventListener('pointerup',e=>{mouse[e.button]=false});cv.addEventListener('contextmenu',e=>e.preventDefault());

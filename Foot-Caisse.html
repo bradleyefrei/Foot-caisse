@@ -924,7 +924,17 @@ addEventListener('keydown',e=>{if(e.target&&['INPUT','SELECT','TEXTAREA'].includ
   if(e.code==='Escape'&&menuOpen&&started){menuOpen=false;$('menu').style.display='none'}else if(!e.repeat&&(e.code==='Escape'||e.code==='KeyP'))togglePause();
   if(play&&/^(Arrow|Space|Slash|Quote)/.test(e.code))e.preventDefault();if(play&&e.code==='Enter'&&e.target&&e.target.tagName==='BUTTON'&&!paused)e.preventDefault()});
 addEventListener('keyup',e=>{const c=e.code,w=35-(performance.now()-(kd[c]||0));if(w>0)setTimeout(()=>{keys[c]=0},w);else keys[c]=0});
-var padBlocked=false;function pads(){try{return [...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean)}catch(e){padBlocked=true;return []}}
+// Manettes USB génériques (puce 0079:0006) : remises dans l'ordre standard du navigateur.
+// Relevé réel : haut 0, droite 1, bas 2, gauche 3 ; croix = axe 9 ; stick droit = axes 2 et 5.
+// Pas de touche Start sur ce modèle : Select (8) sert de pause.
+const GENERIC=/0079.*0006/;
+function fixPad(p){
+  if(p.mapping==='standard'||!GENERIC.test(p.id)||p.buttons.length<12)return p;
+  const h=p.axes.length>9?p.axes[9]:9,at=(...v)=>v.some(x=>Math.abs(h-x)<.08),b=n=>p.buttons[n],d=on=>({pressed:on,value:on?1:0});
+  return{id:p.id,index:p.index,mapping:'standard',vibrationActuator:p.vibrationActuator,axes:[p.axes[0]||0,p.axes[1]||0,p.axes[2]||0,p.axes[5]||0],
+    buttons:[b(2),b(1),b(3),b(0),b(4),b(5),b(6),b(7),b(9),b(8),b(10),b(11),d(at(-1,1,-.714)),d(at(.143,-.143,.429)),d(at(.714,.429,1)),d(at(-.429,-.714,-.143))]};
+}
+var padBlocked=false;function pads(){try{return [...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean).map(fixPad)}catch(e){padBlocked=true;return []}}
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;mouse[0]=mouse[2]=false;if(started&&!net.live&&!paused&&(state==='play'||state==='intro'))togglePause(true)});
 cv.addEventListener('pointerdown',e=>{if(started&&!homeOpen&&!menuOpen&&e.pointerType==='mouse')mouse[e.button]=true});
 addEventListener('pointerup',e=>{mouse[e.button]=false});cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1172,7 +1182,7 @@ mn.addEventListener('click',e=>{const t=e.target.closest('[data-t],[data-m],[dat
 mn.addEventListener('change',e=>{if(e.target.id==='cm'){S.bc[0]=e.target.checked?1:0;sv()}else if(e.target.id==='driveStick'){S.stick=e.target.value==='right'?'right':'left';sv();menu()}else if(e.target.id==='ballAssist'){S.asst=e.target.checked?1:0;sv();menu()}});
 setInterval(()=>{const e=$('bt');if(!e)return;const p=pads()[0];e.textContent=p?T('btn')+': '+p.buttons.map((b,i)=>b.pressed?i:'').filter(x=>x!=='').join(', ')+'  |  '+T('axes')+': '+p.axes.slice(0,4).map(v=>v.toFixed(1)).join(', '):T('nopad')},120);
 look();theme(S.th);lang();home();pzr();refreshStats();$('renderBadge').textContent=R3D?'3D ARENA':'2D MODE';$('renderBadge').style.color=R3D?'#86e5a8':'#ffd18c';$('renderBadge').style.background=R3D?'#14372d':'#49321b';
-mn.addEventListener('click',e=>{const t=e.target.closest('[data-r]');if(!t)return;if(t.dataset.r==='_reset'){S.map=Object.assign({},DM);S.stick='left';wait=null;sv()}else{wait=t.dataset.r;waitT=performance.now()+400}menu()});
+mn.addEventListener('click',e=>{const t=e.target.closest('[data-r]');if(!t)return;if(t.dataset.r==='_reset'){S.map=S.map2=Object.assign({},DM);S.stick='left';wait=null;sv()}else{wait=t.dataset.r;waitT=performance.now()+400}menu()});
 mn.addEventListener('input',e=>{const t=e.target;if(t.id==='n0'||t.id==='n1'){S.nm[+t.id[1]]=t.value.trim().slice(0,12);NAME[0]=S.nm[0]||'Orange';NAME[1]=S.nm[1]||'Cyan';sv()}});
 mn.addEventListener('click',e=>{const t=e.target.closest('[data-n],[data-loc],[data-dur]');if(!t)return;if(t.dataset.n)S.team=+t.dataset.n;else if(t.dataset.loc)S.loc=+t.dataset.loc;else S.dur=+t.dataset.dur;sv();menu()});
 mn.addEventListener('click',e=>{const t=e.target.closest('#nh,#nj');if(!t)return;ac();
