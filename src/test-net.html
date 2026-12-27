@@ -1,0 +1,5 @@
+<body style="margin:0;display:flex"><iframe id=a src="../Foot-Caisse.html" style="width:50vw;height:95vh"></iframe><iframe id=b src="../Foot-Caisse.html" style="width:50vw;height:95vh"></iframe><script>
+const peers=[];window.sent=0;
+function mock(){const me={h:{},id:peers.length};peers.push(me);me.room={on:(t,f)=>me.h[t]=f,onPeers:f=>{me.pf=f;peers.forEach(p=>p.pf&&setTimeout(p.pf,50))},peers:()=>peers.map(p=>({isMe:p===me})),emit:async(t,d)=>{window.sent++;const j=JSON.stringify(d);window.big=Math.max(window.big||0,j.length);setTimeout(()=>peers.forEach(p=>p.h[t]&&p.h[t]({isMe:p===me,data:JSON.parse(j)})),40)},leave:async()=>{peers.splice(peers.indexOf(me),1);peers.forEach(p=>p.pf&&p.pf())}};return{use:async()=>({join:async()=>me.room})}}
+async function go(){const A=a.contentWindow,B=b.contentWindow;A.serveur=mock();B.serveur=mock();await A.eval("netJoin('x',true)");await B.eval("netJoin('x',false)")}
+</script>
