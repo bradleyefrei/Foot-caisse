@@ -1,9 +1,9 @@
 // Test de manette.js avec des manettes simulées. À lancer dans la console d'une page servie en local :
 // await (0,eval)(await (await fetch('src/test-manette.js')).text())
 (async()=>{
-const src=await (await fetch('src/manette.js')).text(),KEY='manettes-v1',keep=localStorage.getItem(KEY),out={};
+const src=await (await fetch('src/manette.js')).text(),KEY='manettes-v1',KA='manettes-actions-v1',keepA=localStorage.getItem('manettes-actions-v1'),keep=localStorage.getItem(KEY),out={};
 let P=null,tk;const g0=navigator.getGamepads,f0=document.hasFocus;navigator.getGamepads=()=>[P];document.hasFocus=()=>true;
-const fresh=()=>{const M=new Function('setInterval',src+';return Manette')(f=>{tk=f});M.init({});return M};
+const fresh=(o={})=>{const M=new Function('setInterval',src+';return Manette')(f=>{tk=f});M.init(o);return M};
 const mk=(id,ax,n,mapping='')=>({id,mapping,index:0,connected:true,axes:[...ax],buttons:Array.from({length:n},()=>({pressed:false,value:0}))});
 const run=(n=10)=>{for(let i=0;i<n;i++)tk()};
 const set=(rest,o,on)=>{o.b.forEach(i=>P.buttons[i]={pressed:on,value:on?1:0});for(const i in o.a)P.axes[i]=on?o.a[i]:rest[i]};
@@ -31,4 +31,12 @@ full('Retro sans stick',[0,0],[null,null,a(1,-1),a(1,1),a(0,-1),a(0,1),null,null
 localStorage.removeItem(KEY);P=mk('Erreurs',[0,0,0,0,0,0,0,0,0,hr],12);let M=fresh();run(40);const R=P.axes.slice(),e=[];
 act(R,a(0,1));act(R,a(1,1));act(R,a(1,-1));e.push(q()+' / '+h());act(R,a(9,H.u));act(R,a(9,H.u));e.push(q()+' / '+h());act(R,a(9,H.d));act(R,a(9,H.l));act(R,a(9,H.r));act(R,b(1));e.push(q()+' / '+h());click('back');e.push(q());click('later');run(40);e.push('rouvert après « Plus tard » : '+M.ouvert);out.erreurs=e;
 localStorage.setItem(KEY,'{casse');M=fresh();run(20);out.sauvegardeCassee=M.ouvert?'redemande, ok':'ERREUR';if(M.ouvert)click('later');
+// choix des actions
+localStorage.removeItem(KEY);localStorage.removeItem(KA);let recu=null;const J={jeu:'t',actions:()=>[{id:'gaz',fr:'Accélérer',def:[7],requis:true},{id:'saut',fr:'Saut',def:[0],requis:true},{id:'turbo',fr:'Turbo',def:[1]},{id:'derap',fr:'Dérapage',def:[2,4]},{id:'klaxon',fr:'Klaxon',def:[10]},{id:'pause',fr:'Pause',def:[9]}],choix:m=>recu=m};
+const Z=[0,0,0,0],u=[];P=mk('Pad std',Z,17,'standard');M=fresh(J);run(20);u.push(q());act(Z,b(7));u.push(q());act(Z,b(1));u.push(q()+' / '+h());act(Z,b(1));u.push('doublon : '+q()+' / '+h());act(Z,b(3));u.push(q()+' / '+h());click('keep');click('none');click('back');u.push('retour : '+q());click('rest');u.push(q());
+set(Z,b(3),true);run(2);u.push(h());set(Z,b(3),false);run(2);document.querySelectorAll('#mnt .l button')[1].click();u.push('changer : '+q());run(2);act(Z,b(0));u.push(q());click('ok');out.actions={etapes:u,recu,memorise:M.choix()};M=fresh(J);run(30);out.actions.redemande=M.ouvert;if(M.ouvert)click('later');
+M=fresh({...J,jeu:'autre'});run(30);out.actions.autreJeu=M.ouvert?q():'pas ouvert';if(M.ouvert)click('later');
+// manette sans Start, déjà repérée : on passe directement aux actions
+localStorage.setItem(KEY,JSON.stringify({'Sans start':{v:1,map:{s:{k:'b',i:2},r2:{k:'b',i:7},se:{k:'b',i:8},e:{k:'b',i:1}}}}));localStorage.removeItem(KA);P=mk('Sans start',Z,12);M=fresh(J);run(20);const w=[q()];click('rest');act(Z,b());click('ok');w.push(JSON.stringify(recu));set(Z,b(8),true);run(1);w.push(M.pads()[0]?.buttons[9].pressed);set(Z,b(8),false);out.sansStart=w;
+if(keepA===null)localStorage.removeItem(KA);else localStorage.setItem(KA,keepA);
 if(keep===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,keep);navigator.getGamepads=g0;document.hasFocus=f0;return out})()

@@ -57,7 +57,7 @@ const js=[
  src('game.js').replace("(S.cam?95:115)","110"),
  'let xpTotal=0;'.slice(0,0)+react,L(190),L(445,450),
  keys,L(677,685),tuto,menuJs,
- rep(L(747,758),['newGame()}','newGame()}']),L(759,762),L(764,777),netJs,L(891,892),DMs,L(896,901),L(902,909),src('ui2.js'),pad,src('ui0.js'),css,hand,
+ rep(L(747,758),['newGame()}','newGame()}']),L(759,762),L(764,777),netJs,L(891,892),DMs,rep(L(896,901),['Array.isArray(saved)&&saved.length?','Array.isArray(saved)&&(saved.length||!["gas","brake","jump","pause"].includes(a))?']),L(902,909),src('ui2.js'),pad,src('ui0.js'),css,hand,
  `let pe2=false;setInterval(()=>{if(nLoc()<2)return;const p=pads()[1],d=!!(p&&S.map.cam.some(n=>p.buttons[n]&&p.buttons[n].pressed));if(d&&!pe2){S.bc[1]^=1;sv()}pe2=d},30);
 const th0=toHome;toHome=function(){th0();attract()};attract();$('menu').style.display='none';
 function loop(ts){
@@ -67,7 +67,10 @@ function loop(ts){
   if(R3D){try{render3()}catch(e){lastErr=e.message;console.error('Rendu 3D, retour au mode 2D :',e);R3D=false;$('gl').style.display='none';$('renderBadge').textContent='2D MODE'}}
 }
 let mnP=false;
-Manette.init({lang:()=>S.lang,peutOuvrir:()=>!net.live,
+const MNA=['gas','brake','jump','boost','drift','dodge','cam','power','pause','horn','emote','reset','oUp','oDn','oLf','oRt'];
+Manette.init({jeu:'foot-caisse',actions:()=>MNA.map(a=>({id:a,fr:D.fr['a_'+a],en:D.en['a_'+a],def:S.map[a],requis:['gas','brake','jump','pause'].includes(a)})),
+  choix(m){for(const a of MNA)if(Array.isArray(m[a]))S.map[a]=m[a].slice();S.map2=S.map;sv()},
+  lang:()=>S.lang,peutOuvrir:()=>!net.live,
   ouverture(){for(const k in keys)keys[k]=0;mnP=started&&!homeOpen&&!menuOpen&&!paused&&state!=='end';if(mnP)togglePause(true)},
   fermeture(){for(const k in keys)keys[k]=0;if(mnP)togglePause(false);mnP=false;if(menuOpen&&!homeOpen)menu()}});
 mn.addEventListener('click',e=>{if(e.target.closest('#mnc')&&!Manette.ouvrir())$('bt').textContent=T('nopad')});

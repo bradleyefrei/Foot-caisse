@@ -431,7 +431,14 @@ function sim(dt,ctrl){
 /* Manette.js : configuration guidée de la manette, une seule fois par navigateur et par modèle.
    Module autonome, réutilisable dans n'importe quel jeu web. Le charger AVANT les écouteurs clavier du jeu.
 
-   Manette.init({lang:()=>'fr', peutOuvrir:()=>true, ouverture(){pause du jeu}, fermeture(){}})
+   Deux étapes : 1. repérer les touches (sautée si le navigateur connaît déjà la manette) ;
+                 2. le joueur choisit à quoi sert chaque bouton, action par action.
+
+   Manette.init({lang:()=>'fr', peutOuvrir:()=>true, ouverture(){pause du jeu}, fermeture(){},
+     jeu:'mon-jeu',                                      // identifiant : les actions sont propres à chaque jeu
+     actions:()=>[{id:'saut',fr:'Sauter',en:'Jump',def:[0],requis:true}, ...],  // def = boutons conseillés
+     choix(m){ m = {saut:[0], ...} }})                   // appelé à la fin ; [] = aucun bouton
+   Manette.choix()   -> dernier choix enregistré pour ce jeu, ou null.
    Manette.pads()    -> manettes remises dans l'ordre standard :
                         buttons 0 bas, 1 droite, 2 gauche, 3 haut, 4 L1, 5 R1, 6 L2, 7 R2, 8 Select, 9 Start,
                         10 L3, 11 R3, 12-15 croix haut/bas/gauche/droite ; axes 0-1 stick gauche, 2-3 stick droit.
@@ -439,7 +446,7 @@ function sim(dt,ctrl){
    Manette.ouvrir()  -> relance la configuration de la première manette.
    Sauvegarde : localStorage « manettes-v1 », partagée par tous les jeux d'une même adresse (ex. pseudo.github.io). */
 const Manette=(()=>{
-  const KEY='manettes-v1',O={lang:()=>'fr',peutOuvrir:()=>true,ouverture(){},fermeture(){}};
+  const KEY='manettes-v1',KEYA='manettes-actions-v1',O={jeu:'jeu',actions:()=>[],choix(){},lang:()=>'fr',peutOuvrir:()=>true,ouverture(){},fermeture(){}};
   const L=(f,e)=>{let l='fr';try{l=O.lang()}catch(x){}return l==='en'?e:f};
   const ST=[
    ['lx','Stick gauche → droite','Left stick → right'],['ly','Stick gauche → bas','Left stick → down'],
@@ -452,6 +459,9 @@ const Manette=(()=>{
   const BT=['s','e','w','n','l1','r1','l2','r2','se','st','l3','r3','du','dd','dl','dr'],DP=['du','dd','dl','dr'],AX=['lx','ly','rx','ry'];
   let db={},ui=null,later=new Set(),hold=false,err=false,seen={};
   try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');if(d&&typeof d==='object'&&!Array.isArray(d))db=d}catch(e){}
+  let dbA={};try{const d=JSON.parse(localStorage.getItem(KEYA)||'{}');if(d&&typeof d==='object'&&!Array.isArray(d))dbA=d}catch(e){}
+  const saveA=()=>{try{localStorage.setItem(KEYA,JSON.stringify(dbA))}catch(e){}};
+  const acts=()=>{try{return O.actions()||[]}catch(e){return[]}};
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
   const idOf=p=>String(p.id).replace(/\s+/g,' ').trim();
   const raw=()=>{try{err=false;return[...(navigator.getGamepads?navigator.getGamepads():[])].filter(p=>p&&p.connected!==false)}catch(e){err=true;return[]}};
@@ -480,23 +490,66 @@ const Manette=(()=>{
     return r.map(norm);
   }
   // ----- assistant -----
-  const css=`#mnt{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#030813f0;color:#eef5ff;font:15px/1.4 system-ui,sans-serif;text-align:center;overflow:auto}#mnt .c{width:min(560px,94vw);padding:14px}#mnt h2{margin:0;font-size:20px}#mnt .q{font-size:clamp(20px,4.5vw,28px);font-weight:800;color:#ff9a3c;margin:8px 0 0}#mnt .h{min-height:42px;color:#a9bdd6;margin:4px 0}#mnt .h.w{color:#ffd23b}#mnt svg{width:min(400px,80vw,64vh);display:block;margin:4px auto}#mnt svg *{transition:fill .1s}#mnt button{font:700 14px system-ui,sans-serif;margin:4px;padding:9px 14px;border:1px solid #ffffff30;border-radius:9px;background:#17314c;color:#fff;cursor:pointer}#mnt button.p{background:#ff8a24;color:#081320;border:0}#mnt .bar{height:5px;border-radius:9px;background:#ffffff20;margin:10px 0}#mnt .bar i{display:block;height:100%;border-radius:9px;background:#ff8a24}`;
+  const css=`#mnt{position:fixed;inset:0;z-index:99999;display:flex;background:#030813f0;color:#eef5ff;font:15px/1.4 system-ui,sans-serif;text-align:center;overflow:auto}#mnt .c{width:min(620px,94vw);margin:auto;padding:14px;box-sizing:border-box}#mnt .f svg{width:min(250px,60vw,34vh)}#mnt h2{margin:0;font-size:20px}#mnt .q{font-size:clamp(20px,4.5vw,28px);font-weight:800;color:#ff9a3c;margin:8px 0 0}#mnt .h{min-height:42px;color:#a9bdd6;margin:4px 0}#mnt .h.w{color:#ffd23b}#mnt svg{width:min(400px,80vw,64vh);display:block;margin:4px auto}#mnt svg *{transition:fill .1s}#mnt button{font:700 14px system-ui,sans-serif;margin:4px;padding:9px 14px;border:1px solid #ffffff30;border-radius:9px;background:#17314c;color:#fff;cursor:pointer}#mnt button[hidden]{display:none}#mnt .l{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px;margin:6px 0}#mnt .l button{margin:0;padding:6px}#mnt .l small{display:block;color:#ffb46b;font-weight:400}#mnt button.p{background:#ff8a24;color:#081320;border:0}#mnt .bar{height:5px;border-radius:9px;background:#ffffff20;margin:10px 0}#mnt .bar i{display:block;height:100%;border-radius:9px;background:#ff8a24}`;
   const P=(k,d)=>`<path data-k="${k}" d="${d}"/>`,C=(k,x,y,r)=>`<circle data-k="${k}" cx="${x}" cy="${y}" r="${r}"/>`,R=(k,x,y,w,h)=>`<rect data-k="${k}" x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>`;
   const svg=`<svg viewBox="0 0 400 235"><path d="M95 55H305C350 55 378 130 380 185 381 222 345 228 322 198L300 168H100L78 198C55 228 19 222 20 185 22 130 50 55 95 55Z" fill="#14243a" stroke="#5b7a9c" stroke-width="3"/><g fill="#40587a" stroke="#0a1424" stroke-width="2">${R('l2',72,8,62,17)+R('r2',266,8,62,17)+R('l1',72,30,62,17)+R('r1',266,30,62,17)}${R('se',165,88,24,12)+R('st',211,88,24,12)}${R('du',87,72,20,22)+R('dd',87,116,20,22)+R('dl',64,95,22,20)+R('dr',108,95,22,20)}${C('n',304,80,13)+C('s',304,132,13)+C('w',278,106,13)+C('e',330,106,13)}<circle data-k="l3" cx="148" cy="152" r="25"/><circle data-k="r3" cx="252" cy="152" r="25"/>${P('lx','M178 140 196 152 178 164Z')+P('ly','M136 182 148 198 160 182Z')+P('rx','M282 140 300 152 282 164Z')+P('ry','M240 182 252 198 264 182Z')}</g><g fill="#b9cbe0" font-size="10" font-family="system-ui" text-anchor="middle" pointer-events="none"><text x="103" y="20">L2</text><text x="297" y="20">R2</text><text x="103" y="42">L1</text><text x="297" y="42">R1</text></g></svg>`;
-  const E=s=>ui.el.querySelector(s),paint=f=>ui.el.querySelectorAll('[data-k]').forEach(n=>n.setAttribute('fill',f(n.dataset.k)));
+  // ----- choix des actions -----
+  const NM=[['bouton du bas','bottom button'],['bouton de droite','right button'],['bouton de gauche','left button'],['bouton du haut','top button'],['L1','L1'],['R1','R1'],['L2','L2'],['R2','R2'],['Select','Select'],['Start','Start'],['stick gauche enfoncé','left stick click'],['stick droit enfoncé','right stick click'],['croix ↑','D-pad ↑'],['croix ↓','D-pad ↓'],['croix ←','D-pad ←'],['croix →','D-pad →']];
+  const hw=()=>{const c=db[ui.id];return valid(c)&&!c.std?c.map:null};
+  const key=i=>{const m=hw();return i===9&&m&&!m.st&&m.se?'se':BT[i]};   // sans Start, Select joue son rôle
+  const has=i=>{const m=hw();return m?!!m[key(i)]&&!(i===8&&!m.st):i<16};
+  const nom=i=>{const k=key(i)==='se'?8:i;return L(NM[k][0],NM[k][1])},noms=l=>l.length?l.map(nom).join(L(' ou ',' or ')):L('aucun bouton','no button');
+  const lab=a=>L(a.fr,a.en||a.fr),pris=(i,sauf)=>ui.A.filter(a=>a.id!==sauf&&(ui.ch[a.id]||[]).includes(i));
+  function conseil(a){
+    let l=(a.def||[]).filter(i=>i<16&&has(i)&&!pris(i,a.id).length);
+    // bouton conseillé déjà pris : un autre bouton libre, de préférence non prévu pour une action suivante
+    if(!l.length&&(a.requis||(a.def||[]).some(i=>i<16&&has(i)))){
+      const libre=[0,1,2,3,5,4,7,6,8,10,11,12,13,14,15].filter(i=>has(i)&&!pris(i,a.id).length),prevu=ui.A.filter(x=>x.id!==a.id&&!ui.ch[x.id]).flatMap(x=>x.def||[]);
+      let f=libre.find(i=>!prevu.includes(i));if(f===undefined&&a.requis)f=libre[0];if(f!==undefined)l=[f];
+    }
+    return l;
+  }
+  function phase(ph){ui.ph=ph;ui.k=0;ui.ch={};ui.ed=false;ui.rel=true;ui.dbl=-1;if(ph==='id'){ui.i=0;ui.map={};ui.cur=null;ui.rest=null;ui.idle=0;ui.test=false}show()}
+  function mettre(l){const a=ui.A[ui.k];ui.ch[a.id]=l;ui.dbl=-1;ui.rel=true;if(ui.ed||++ui.k>=ui.A.length){ui.ed=false;ui.ph='fin'}show()}
+  function reste(){for(;ui.k<ui.A.length;ui.k++){const a=ui.A[ui.k];ui.ch[a.id]=conseil(a)}ui.ph='fin';ui.rel=true;show()}
+  function finir(){if(!valid(db[ui.id])){db[ui.id]={v:1,std:true};save()}dbA[O.jeu]=ui.ch;saveA();try{O.choix(JSON.parse(JSON.stringify(ui.ch)))}catch(e){console.error('Manette',e)}fermer()}
+  function tickA(p){
+    const on=norm(p).buttons.map((x,i)=>i<16&&pressed(x)?i:-1).filter(i=>i>=0),K=on.map(key),us=ui.A.flatMap(a=>ui.ch[a.id]||[]).map(key);
+    if(ui.ph==='fin'){paint(k=>K.includes(k)?'#7cff4a':us.includes(k)?'#2f7d5b':'#26364b');const t=on.map(i=>nom(i)+' = '+(pris(i).map(lab).join(' + ')||L('rien','nothing'))).join(' · ');if(t)E('.h').textContent=t;return}
+    const c=conseil(ui.A[ui.k]).map(key);paint(k=>K.includes(k)?'#7cff4a':c.includes(k)?'#ff8a24':us.includes(k)?'#2f7d5b':'#40587a');
+    if(ui.rel){if(!on.length)ui.rel=false;return}if(!on.length)return;
+    const i=on[0],d=pris(i,ui.A[ui.k].id);ui.rel=true;
+    if(d.length&&ui.dbl!==i){ui.dbl=i;show(L('Ce bouton sert déjà à : ','Already used for: ')+d.map(lab).join(', ')+L('. Appuie encore dessus pour lui donner les deux, ou choisis-en un autre.','. Press it again to use it for both, or pick another.'));return}
+    mettre([i]);
+  }
+  function showA(w){
+    const f=ui.ph==='fin',a=ui.A[ui.k],l=E('.l');E('.c').classList.toggle('f',f);E('.t').textContent=f?L('Tes commandes','Your controls'):L('Choisis tes commandes','Choose your controls');
+    E('.bar i').style.width=(f?100:ui.k/ui.A.length*100)+'%';E('.q').textContent=f?L('C’est comme tu veux ?','All good?'):lab(a);E('.h').classList.toggle('w',!!w);
+    if(f)E('.h').textContent=L('Appuie sur un bouton pour voir à quoi il sert. Clique sur une action pour la changer.','Press a button to see what it does. Click an action to change it.');
+    else{const c=conseil(a);E('.h').textContent=w||L('Appuie sur le bouton que tu veux pour cette action. Conseillé : ','Press the button you want for this action. Suggested: ')+noms(c)+'.'}
+    l.replaceChildren(...(f?ui.A.map((x,i)=>{const b=document.createElement('button'),s=document.createElement('small');b.dataset.x=i;b.textContent=lab(x);s.textContent=noms(ui.ch[x.id]);b.append(s);return b}):[]));
+    voir(f?['ok','redo','hw','later']:['keep',!a.requis&&'none',!ui.ed&&'rest',ui.k>0&&!ui.ed&&'back','hw','later']);E('[data-a=ok]').textContent=L('C’est bon, jouer','All good, play');
+  }
+  function voir(l){ui.el.querySelectorAll('[data-a]').forEach(b=>b.hidden=!l.includes(b.dataset.a))}
+  const E=s=>(ui.el.querySelector(s)),paint=f=>ui.el.querySelectorAll('[data-k]').forEach(n=>n.setAttribute('fill',f(n.dataset.k)));
   function ouvrir(p){
     p=p||raw()[0];if(ui||!p)return false;try{O.ouverture()}catch(e){}
     const el=document.createElement('div');el.id='mnt';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-    ui={el,idx:p.index,id:idOf(p),std:p.mapping==='standard',i:0,map:{},rest:null,cur:null,idle:0,test:false};
-    el.innerHTML=`<style>${css}</style><div class="c"><h2>${L('Configurons ta manette','Let’s set up your controller')}</h2><small>${L('À faire une seule fois sur cet ordinateur','Only once on this computer')}</small><div class="bar"><i></i></div><div class="q"></div><div class="h"></div>${svg}<div><button data-a="ok" class="p" hidden>${L('C’est bon, jouer','All good, play')}</button><button data-a="skip">${L('Je n’ai pas ce bouton','I don’t have this one')}</button><button data-a="back">${L('Précédent','Back')}</button><button data-a="redo">${L('Recommencer','Start over')}</button>${ui.std?`<button data-a="std">${L('Déjà reconnue : garder','Already recognised: keep')}</button>`:''}<button data-a="later">${L('Plus tard','Later')}</button></div></div>`;
-    el.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(!a||!ui)return;e.target.blur();
-      if(a==='ok'){db[ui.id]={v:1,map:ui.map};save();fermer()}else if(a==='std'){db[ui.id]={v:1,std:true};save();fermer()}else if(a==='later'){later.add(ui.id);fermer()}
+    ui={el,idx:p.index,id:idOf(p),std:p.mapping==='standard',ph:'id',A:acts(),k:0,ch:{},i:0,map:{},rest:null,cur:null,idle:0,test:false,rel:true,dbl:-1};
+    if(ui.A.length&&(valid(db[ui.id])||ui.std))ui.ph='act';
+    el.innerHTML=`<style>${css}</style><div class="c"><h2 class="t">${L('Configurons ta manette','Let’s set up your controller')}</h2><small>${L('À faire une seule fois sur cet ordinateur','Only once on this computer')}</small><div class="bar"><i></i></div><div class="q"></div><div class="h"></div>${svg}<div class="l"></div><div><button data-a="ok" class="p" hidden>${L('C’est bon, jouer','All good, play')}</button><button data-a="keep" class="p">${L('Garder le conseillé','Keep suggested')}</button><button data-a="none">${L('Aucun bouton','No button')}</button><button data-a="rest">${L('Choisir le reste pour moi','Choose the rest for me')}</button><button data-a="skip">${L('Je n’ai pas ce bouton','I don’t have this one')}</button><button data-a="back">${L('Précédent','Back')}</button><button data-a="redo">${L('Recommencer','Start over')}</button><button data-a="std">${L('Déjà reconnue : garder','Already recognised: keep')}</button><button data-a="hw">${L('Mes boutons sont mal reconnus','My buttons are wrong')}</button><button data-a="later">${L('Plus tard','Later')}</button></div></div>`;
+    el.onclick=e=>{if(!ui)return;const x=e.target.closest('[data-x]');if(x){ui.k=+x.dataset.x;ui.ph='act';ui.ed=true;ui.rel=true;ui.dbl=-1;show();return}
+      const a=e.target.dataset&&e.target.dataset.a;if(!a)return;e.target.blur();
+      if(a==='hw')phase('id');else if(ui.ph==='fin'&&a==='ok')finir();else if(a==='keep')mettre(conseil(ui.A[ui.k]));else if(a==='none')mettre([]);else if(a==='rest')reste();
+      else if(ui.ph!=='id'&&a==='back'){ui.k--;delete ui.ch[ui.A[ui.k].id];ui.dbl=-1;ui.rel=true;show()}else if(ui.ph!=='id'&&a==='redo')phase('act');
+      else if(a==='ok'||a==='std'){db[ui.id]=a==='ok'?{v:1,map:ui.map}:{v:1,std:true};save();if(ui.A.length)phase('act');else fermer()}else if(a==='later'){later.add(ui.id);fermer()}
       else if(a==='skip')put(null);else if(a==='back'){if(ui.i>0){ui.i--;delete ui.map[ST[ui.i][0]];ui.cur=null;ui.test=false;show()}}else{ui.i=0;ui.map={};ui.cur=null;ui.test=false;show()}};
     (document.fullscreenElement||document.body).appendChild(el);show();return true;
   }
   function fermer(){if(!ui)return;ui.el.remove();ui=null;hold=true;try{O.fermeture()}catch(e){}}
   function show(w){
-    const s=ST[ui.i];ui.test=!s;E('.bar i').style.width=ui.i/ST.length*100+'%';E('[data-a=ok]').hidden=!!s;E('[data-a=skip]').hidden=!s;E('[data-a=back]').hidden=!ui.i;
+    if(ui.ph!=='id')return showA(w);
+    const s=ST[ui.i];ui.test=!s;E('.c').classList.remove('f');E('.t').textContent=L('Configurons ta manette','Let’s set up your controller');E('.l').replaceChildren();E('.bar i').style.width=ui.i/ST.length*100+'%';voir([s?'skip':'ok',ui.i>0&&'back','redo',ui.std&&'std','later']);E('[data-a=ok]').textContent=ui.A.length?L('Continuer : choisir mes commandes','Next: choose my controls'):L('C’est bon, jouer','All good, play');
     E('.q').textContent=s?L(s[1],s[2]):L('Essaie tes boutons','Try your buttons');E('.h').classList.toggle('w',!!w);
     E('.h').textContent=w||(s?(ui.i<2||s[0][0]==='r'&&s[0].length===2&&'xy'.includes(s[0][1])?L('Pousse-le à fond, puis relâche. ','Push it all the way, then release. ')+(ui.i<2?L('Si ta manette a un voyant ANALOG ou MODE, allume-le d’abord.','If it has an ANALOG or MODE light, turn it on first.'):''):L('Appuie sur la partie orange, puis relâche.','Press the orange part, then release.')):L('La touche pressée doit s’allumer au bon endroit. Sinon, clique sur « Recommencer ».','The part you press must light up. If not, click “Start over”.'));
     if(s)paint(k=>k===s[0]?'#ff8a24':ui.map[k]?'#2f7d5b':'#40587a');
@@ -516,10 +569,11 @@ const Manette=(()=>{
   }
   function tick(){
     const r=raw();
-    if(!ui){let can=true;try{can=O.peutOuvrir()}catch(e){}if(!can)return;const p=r.find(p=>!valid(db[idOf(p)])&&!later.has(idOf(p)));if(p&&(p.buttons.some(pressed)||document.hasFocus()))ouvrir(p);return}
+    if(!ui){let can=true;try{can=O.peutOuvrir()}catch(e){}if(!can)return;const p=r.find(p=>(!valid(db[idOf(p)])||acts().length&&!dbA[O.jeu])&&!later.has(idOf(p)));if(p&&(p.buttons.some(pressed)||document.hasFocus()))ouvrir(p);return}
     const p=r.find(p=>p.index===ui.idx&&idOf(p)===ui.id);if(!p){E('.h').textContent=L('Manette débranchée : rebranche-la.','Controller unplugged: plug it back in.');ui.gone=true;ui.cur=null;return}
     if(ui.gone){ui.gone=false;show()}
     const b=[];p.buttons.forEach((x,i)=>{if(pressed(x))b.push(i)});
+    if(ui.ph!=='id'){tickA(p);return}
     if(!ui.rest){if(b.length)ui.idle=0;else if(++ui.idle>12){ui.rest=[...p.axes];ui.idle=0}return}
     if(ui.test){const h=hatAxis(ui.map);paint(k=>{const m=ui.map[k];return m&&(AX.includes(k)?(p.axes[m.i]-m.r)/(m.v-m.r):read(p,m,h))>.5?'#7cff4a':m?'#2f7d5b':'#26364b'});return}
     // croix au repos hors échelle, gâchettes dont le vrai repos est -1 : repos mis à jour dès qu'il est connu
@@ -534,7 +588,7 @@ const Manette=(()=>{
   function init(o){Object.assign(O,o||{});setInterval(()=>{try{tick()}catch(e){console.error('Manette',e)}},16)}
   // pendant la configuration, le clavier n'atteint pas le jeu
   ['keydown','keyup'].forEach(t=>addEventListener(t,e=>{if(!ui)return;e.stopImmediatePropagation();if(t==='keydown'&&e.code==='Escape'){later.add(ui.id);fermer()}},true));
-  return{init,pads,ouvrir,get ouvert(){return!!ui},get bloquee(){return err},oublier(){db={};later.clear();save()}};
+  return{init,pads,ouvrir,get ouvert(){return!!ui},get bloquee(){return err},choix(){return dbA[O.jeu]||null},oublier(){db={};dbA={};later.clear();save();saveA()}};
 })();
 
 const $=id=>document.getElementById(id);
@@ -1129,7 +1183,7 @@ const DM={gas:[7],brake:[6],jump:[0],boost:[1],drift:[2,4],cam:[3],dodge:[5],pow
 S.map=Object.assign({},DM,S.map2||{});S.map2=S.map;
 for(const a of Object.keys(DM)){
   const saved=S.map[a];
-  S.map[a]=Array.isArray(saved)&&saved.length?saved.map(v=>intIn(v,0,31,DM[a][0])).slice(0,4):DM[a].slice();
+  S.map[a]=Array.isArray(saved)&&(saved.length||!["gas","brake","jump","pause"].includes(a))?saved.map(v=>intIn(v,0,31,DM[a][0])).slice(0,4):DM[a].slice();
 }
 let ORD=0,ordT=0,wait=null,waitT=0;const pe={};
 const KA={KeyR:'reset',KeyH:'horn',KeyG:'emote',Digit1:'oUp',Digit2:'oDn',Digit3:'oLf',Digit4:'oRt'};
@@ -1308,7 +1362,10 @@ function loop(ts){
   if(R3D){try{render3()}catch(e){lastErr=e.message;console.error('Rendu 3D, retour au mode 2D :',e);R3D=false;$('gl').style.display='none';$('renderBadge').textContent='2D MODE'}}
 }
 let mnP=false;
-Manette.init({lang:()=>S.lang,peutOuvrir:()=>!net.live,
+const MNA=['gas','brake','jump','boost','drift','dodge','cam','power','pause','horn','emote','reset','oUp','oDn','oLf','oRt'];
+Manette.init({jeu:'foot-caisse',actions:()=>MNA.map(a=>({id:a,fr:D.fr['a_'+a],en:D.en['a_'+a],def:S.map[a],requis:['gas','brake','jump','pause'].includes(a)})),
+  choix(m){for(const a of MNA)if(Array.isArray(m[a]))S.map[a]=m[a].slice();S.map2=S.map;sv()},
+  lang:()=>S.lang,peutOuvrir:()=>!net.live,
   ouverture(){for(const k in keys)keys[k]=0;mnP=started&&!homeOpen&&!menuOpen&&!paused&&state!=='end';if(mnP)togglePause(true)},
   fermeture(){for(const k in keys)keys[k]=0;if(mnP)togglePause(false);mnP=false;if(menuOpen&&!homeOpen)menu()}});
 mn.addEventListener('click',e=>{if(e.target.closest('#mnc')&&!Manette.ouvrir())$('bt').textContent=T('nopad')});
