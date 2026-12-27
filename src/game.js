@@ -250,6 +250,7 @@ const rn=a=>(Math.random()-.5)*2*a;
 function sparks(p,n,h){for(let i=0;i<n;i++){const d=norm([rn(1),rn(1)+.3,rn(1)]);spawn(p,mul(d,300+Math.random()*900),h,26+Math.random()*30,.3+Math.random()*.5,700)}}
 function burst3(t,o){
   if(!R3D)return;shake=60;flash=1;flashG=1-t;shock.position.set(o[0],o[1],o[2]);shock.userData.t=0;shock.visible=true;shock.material.color.set(COL[t]);
+  if(burstX(t,o))return;
   for(let i=0;i<620;i++){const d=norm([rn(1)-Math.sign(o[0])*.7,rn(1)+.35,rn(1)]);spawn(o,mul(d,500+Math.random()*3400),i%5?COL[t]:'#ffffff',40+Math.random()*80,.8+Math.random()*1.7,650)}
 }
 function theme(i){
@@ -295,8 +296,8 @@ function render3(){
     X.fromArray(c.f);Y.fromArray(c.u);Z.fromArray(c.r);m.matrix.makeBasis(X,Y,Z).setPosition(c.p[0],c.p[1],c.p[2]);m.matrixWorldNeedsUpdate=true;
     const u=m.userData;u.fl.visible=!!c.on;if(c.on){const s=.7+Math.random()*.6;u.fl.scale.set(1,s,1);u.fl.position.x=-68-29*s}u.gl.visible=c.gnd;if(state==='replay')c.wr+=dot(c.v,c.f)*dt/15;
     u.wh.forEach(w=>{w.sp.rotation.z=-c.wr;if(w.f)w.piv.rotation.y=-c.st*.45});
-    const nz=mad(c.p,c.f,-72);
-    if(c.on&&!still)for(let k=0;k<3;k++)spawn(add(nz,[rn(6),rn(6),rn(6)]),add(mad(mul(c.v,.35),c.f,-500),[rn(70),rn(70),rn(70)]),k?'#ff8a1e':COL[c.t],34+Math.random()*26,.22+Math.random()*.2,-60);
+    const nz=mad(c.p,c.f,-72),mine=i===me()&&!homeOpen&&S.tr,tc=mine?trailCol():'#ff8a1e';if(i===me())trails[i].mat.color.set(mine?tc:COL[c.t]);
+    if(c.on&&!still)for(let k=0;k<3;k++)spawn(add(nz,[rn(6),rn(6),rn(6)]),add(mad(mul(c.v,.35),c.f,-500),[rn(70),rn(70),rn(70)]),k?tc:mine?'#ffffff':COL[c.t],34+Math.random()*26,.22+Math.random()*.2,-60);
     const T=trails[i];T.a=clamp(T.a+(c.sup?dt*5:-dt*2.5),0,1);T.m.visible=T.a>.02;if(!still){T.h.unshift([mad(nz,c.r,-34),mad(nz,c.r,34),c.u]);if(T.h.length>T.N)T.h.pop();if(T.h[1]&&len(sub(T.h[0][0],T.h[1][0]))>400)T.h.length=1}
     if(T.m.visible){T.mat.opacity=.42*T.a;for(let s=0;s<2;s++)for(let k=0;k<T.N;k++){const h=T.h[Math.min(k,T.h.length-1)],q=h[s],w=9*(1-k/T.N),a=(s*T.N+k)*6;for(let e=0;e<3;e++){T.P[a+e]=q[e]+h[2][e]*w;T.P[a+3+e]=q[e]-h[2][e]*w}}T.m.geometry.attributes.position.needsUpdate=true}});
   ballM.visible=ballRing.visible=ballSh.visible=!ball.dead;ballM.position.fromArray(ball.p);

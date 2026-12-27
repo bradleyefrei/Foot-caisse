@@ -8,6 +8,7 @@
      jeu:'mon-jeu',                                      // identifiant : les actions sont propres à chaque jeu
      actions:()=>[{id:'saut',fr:'Sauter',en:'Jump',def:[0],requis:true}, ...],  // def = boutons conseillés
      choix(m){ m = {saut:[0], ...} }})                   // appelé à la fin ; [] = aucun bouton
+   Une action avec plus:true n'est pas demandée : elle reçoit son bouton conseillé et se change depuis le récapitulatif.
    Manette.choix()   -> dernier choix enregistré pour ce jeu, ou null.
    Manette.pads()    -> manettes remises dans l'ordre standard :
                         buttons 0 bas, 1 droite, 2 gauche, 3 haut, 4 L1, 5 R1, 6 L2, 7 R2, 8 Select, 9 Start,
@@ -27,6 +28,10 @@ const Manette=(()=>{
    ['se','Select (petit bouton gauche)','Select (small left button)'],['st','Start (petit bouton droit)','Start (small right button)'],
    ['l3','Enfonce le stick GAUCHE','Click the LEFT stick'],['r3','Enfonce le stick DROIT','Click the RIGHT stick']];
   const BT=['s','e','w','n','l1','r1','l2','r2','se','st','l3','r3','du','dd','dl','dr'],DP=['du','dd','dl','dr'],AX=['lx','ly','rx','ry'];
+  // modèles dont le navigateur ne connaît pas l'ordre, mais nous oui : on propose juste de vérifier
+  const B1=i=>({k:'b',i}),A1=(i,v)=>({k:'a',i,v,r:0});
+  const CONNUES=[[/0079.*0006/,12,10,{lx:A1(0,1),ly:A1(1,1),du:A1(9,-1),dd:A1(9,.143),dl:A1(9,.714),dr:A1(9,-.429),rx:A1(2,1),ry:A1(5,1),s:B1(2),e:B1(1),w:B1(3),n:B1(0),l1:B1(4),r1:B1(5),l2:B1(6),r2:B1(7),se:B1(8),st:null,l3:B1(10),r3:B1(11)}]];
+  const connue=p=>{const c=CONNUES.find(c=>c[0].test(p.id)&&p.buttons.length>=c[1]&&p.axes.length>=c[2]);return c?JSON.parse(JSON.stringify(c[3])):null};
   let db={},ui=null,later=new Set(),hold=false,err=false,seen={};
   try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');if(d&&typeof d==='object'&&!Array.isArray(d))db=d}catch(e){}
   let dbA={};try{const d=JSON.parse(localStorage.getItem(KEYA)||'{}');if(d&&typeof d==='object'&&!Array.isArray(d))dbA=d}catch(e){}
@@ -79,8 +84,9 @@ const Manette=(()=>{
     }
     return l;
   }
-  function phase(ph){ui.ph=ph;ui.k=0;ui.ch={};ui.ed=false;ui.rel=true;ui.dbl=-1;if(ph==='id'){ui.i=0;ui.map={};ui.cur=null;ui.rest=null;ui.idle=0;ui.test=false}show()}
-  function mettre(l){const a=ui.A[ui.k];ui.ch[a.id]=l;ui.dbl=-1;ui.rel=true;if(ui.ed||++ui.k>=ui.A.length){ui.ed=false;ui.ph='fin'}show()}
+  function phase(ph){ui.ph=ph;ui.k=ui.de=0;ui.a=ui.nb;ui.pl=false;ui.ch={};ui.ed=false;ui.rel=true;ui.dbl=-1;if(ph==='id'){ui.hist=[];ui.su=false;ui.i=0;ui.map={};ui.cur=null;ui.rest=null;ui.idle=0;ui.test=false}show()}
+  function mettre(l){const a=ui.A[ui.k];ui.ch[a.id]=l;ui.dbl=-1;ui.rel=true;if(ui.ed){ui.ed=false;ui.ph='fin'}else if(++ui.k>=ui.a)return reste();show()}
+  function autres(){ui.ph='act';ui.pl=true;ui.k=ui.de=ui.nb;ui.a=ui.A.length;ui.A.slice(ui.nb).forEach(a=>delete ui.ch[a.id]);ui.rel=true;ui.dbl=-1;show()}
   function reste(){for(;ui.k<ui.A.length;ui.k++){const a=ui.A[ui.k];ui.ch[a.id]=conseil(a)}ui.ph='fin';ui.rel=true;show()}
   function finir(){if(!valid(db[ui.id])){db[ui.id]={v:1,std:true};save()}dbA[O.jeu]=ui.ch;saveA();try{O.choix(JSON.parse(JSON.stringify(ui.ch)))}catch(e){console.error('Manette',e)}fermer()}
   function tickA(p){
@@ -93,38 +99,45 @@ const Manette=(()=>{
     mettre([i]);
   }
   function showA(w){
-    const f=ui.ph==='fin',a=ui.A[ui.k],l=E('.l');E('.c').classList.toggle('f',f);E('.t').textContent=f?L('Tes commandes','Your controls'):L('Choisis tes commandes','Choose your controls');
-    E('.bar i').style.width=(f?100:ui.k/ui.A.length*100)+'%';E('.q').textContent=f?L('C’est comme tu veux ?','All good?'):lab(a);E('.h').classList.toggle('w',!!w);
+    const f=ui.ph==='fin',a=ui.A[ui.k],l=E('.l');E('.c').classList.toggle('f',f);E('.t').textContent=f?L('Tes commandes','Your controls'):L('Choisis tes commandes','Choose your controls')+(ui.ed?'':' ('+(ui.k-ui.de+1)+' / '+(ui.a-ui.de)+')');
+    E('.bar i').style.width=(f?100:(ui.k-ui.de)/(ui.a-ui.de)*100)+'%';E('.q').textContent=f?L('C’est comme tu veux ?','All good?'):lab(a);E('.h').classList.toggle('w',!!w);
     if(f)E('.h').textContent=L('Appuie sur un bouton pour voir à quoi il sert. Clique sur une action pour la changer.','Press a button to see what it does. Click an action to change it.');
     else{const c=conseil(a);E('.h').textContent=w||L('Appuie sur le bouton que tu veux pour cette action. Conseillé : ','Press the button you want for this action. Suggested: ')+noms(c)+'.'}
     l.replaceChildren(...(f?ui.A.map((x,i)=>{const b=document.createElement('button'),s=document.createElement('small');b.dataset.x=i;b.textContent=lab(x);s.textContent=noms(ui.ch[x.id]);b.append(s);return b}):[]));
-    voir(f?['ok','redo','hw','later']:['keep',!a.requis&&'none',!ui.ed&&'rest',ui.k>0&&!ui.ed&&'back','hw','later']);E('[data-a=ok]').textContent=L('C’est bon, jouer','All good, play');
+    voir(f?['ok',ui.nb<ui.A.length&&!ui.pl&&'plus','redo','hw','later']:['keep',!a.requis&&'none',!ui.ed&&'rest',ui.k>ui.de&&!ui.ed&&'back','hw','later']);E('[data-a=ok]').textContent=L('C’est bon, jouer','All good, play');
   }
   function voir(l){ui.el.querySelectorAll('[data-a]').forEach(b=>b.hidden=!l.includes(b.dataset.a))}
   const E=s=>(ui.el.querySelector(s)),paint=f=>ui.el.querySelectorAll('[data-k]').forEach(n=>n.setAttribute('fill',f(n.dataset.k)));
   function ouvrir(p){
     p=p||raw()[0];if(ui||!p)return false;try{O.ouverture()}catch(e){}
     const el=document.createElement('div');el.id='mnt';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-    ui={el,idx:p.index,id:idOf(p),std:p.mapping==='standard',ph:'id',A:acts(),k:0,ch:{},i:0,map:{},rest:null,cur:null,idle:0,test:false,rel:true,dbl:-1};
+    ui={el,idx:p.index,id:idOf(p),std:p.mapping==='standard',ph:'id',A:acts(),k:0,ch:{},i:0,map:{},rest:null,cur:null,idle:0,test:false,rel:true,dbl:-1,hist:[],su:false,pl:false,de:0};
+    ui.A=[...ui.A.filter(a=>!a.plus),...ui.A.filter(a=>a.plus)];ui.nb=ui.a=ui.A.filter(a=>!a.plus).length||ui.A.length;
+    const co=!valid(db[ui.id])&&!ui.std&&connue(p);if(co){ui.map=co;ui.i=ST.length;ui.su=true}
     if(ui.A.length&&(valid(db[ui.id])||ui.std))ui.ph='act';
-    el.innerHTML=`<style>${css}</style><div class="c"><h2 class="t">${L('Configurons ta manette','Let’s set up your controller')}</h2><small>${L('À faire une seule fois sur cet ordinateur','Only once on this computer')}</small><div class="bar"><i></i></div><div class="q"></div><div class="h"></div>${svg}<div class="l"></div><div><button data-a="ok" class="p" hidden>${L('C’est bon, jouer','All good, play')}</button><button data-a="keep" class="p">${L('Garder le conseillé','Keep suggested')}</button><button data-a="none">${L('Aucun bouton','No button')}</button><button data-a="rest">${L('Choisir le reste pour moi','Choose the rest for me')}</button><button data-a="skip">${L('Je n’ai pas ce bouton','I don’t have this one')}</button><button data-a="back">${L('Précédent','Back')}</button><button data-a="redo">${L('Recommencer','Start over')}</button><button data-a="std">${L('Déjà reconnue : garder','Already recognised: keep')}</button><button data-a="hw">${L('Mes boutons sont mal reconnus','My buttons are wrong')}</button><button data-a="later">${L('Plus tard','Later')}</button></div></div>`;
+    el.innerHTML=`<style>${css}</style><div class="c"><h2 class="t">${L('Configurons ta manette','Let’s set up your controller')}</h2><small>${L('À faire une seule fois sur cet ordinateur','Only once on this computer')}</small><div class="bar"><i></i></div><div class="q"></div><div class="h"></div>${svg}<div class="l"></div><div><button data-a="ok" class="p" hidden>${L('C’est bon, jouer','All good, play')}</button><button data-a="keep" class="p">${L('Garder le conseillé','Keep suggested')}</button><button data-a="none">${L('Aucun bouton','No button')}</button><button data-a="rest">${L('Choisir le reste pour moi','Choose the rest for me')}</button><button data-a="plus">${L('Choisir aussi les autres actions','Choose the other actions too')}</button><button data-a="skip">${L('Je n’ai pas ce bouton','I don’t have this one')}</button><button data-a="back">${L('Précédent','Back')}</button><button data-a="redo">${L('Recommencer','Start over')}</button><button data-a="std">${L('Déjà reconnue : garder','Already recognised: keep')}</button><button data-a="hw">${L('Mes boutons sont mal reconnus','My buttons are wrong')}</button><button data-a="later">${L('Plus tard','Later')}</button></div></div>`;
     el.onclick=e=>{if(!ui)return;const x=e.target.closest('[data-x]');if(x){ui.k=+x.dataset.x;ui.ph='act';ui.ed=true;ui.rel=true;ui.dbl=-1;show();return}
       const a=e.target.dataset&&e.target.dataset.a;if(!a)return;e.target.blur();
-      if(a==='hw')phase('id');else if(ui.ph==='fin'&&a==='ok')finir();else if(a==='keep')mettre(conseil(ui.A[ui.k]));else if(a==='none')mettre([]);else if(a==='rest')reste();
+      if(a==='hw')phase('id');else if(a==='plus')autres();else if(ui.ph==='fin'&&a==='ok')finir();else if(a==='keep')mettre(conseil(ui.A[ui.k]));else if(a==='none')mettre([]);else if(a==='rest')reste();
       else if(ui.ph!=='id'&&a==='back'){ui.k--;delete ui.ch[ui.A[ui.k].id];ui.dbl=-1;ui.rel=true;show()}else if(ui.ph!=='id'&&a==='redo')phase('act');
       else if(a==='ok'||a==='std'){db[ui.id]=a==='ok'?{v:1,map:ui.map}:{v:1,std:true};save();if(ui.A.length)phase('act');else fermer()}else if(a==='later'){later.add(ui.id);fermer()}
-      else if(a==='skip')put(null);else if(a==='back'){if(ui.i>0){ui.i--;delete ui.map[ST[ui.i][0]];ui.cur=null;ui.test=false;show()}}else{ui.i=0;ui.map={};ui.cur=null;ui.test=false;show()}};
+      else if(a==='skip')put(null);else if(a==='back'){const x=ui.hist.pop();if(x){ui.i=x.i;x.l.forEach(k=>delete ui.map[k]);ui.cur=null;ui.test=false;show()}}else{ui.hist=[];ui.su=false;ui.i=0;ui.map={};ui.cur=null;ui.test=false;show()}};
     (document.fullscreenElement||document.body).appendChild(el);show();return true;
   }
   function fermer(){if(!ui)return;ui.el.remove();ui=null;hold=true;try{O.fermeture()}catch(e){}}
   function show(w){
     if(ui.ph!=='id')return showA(w);
-    const s=ST[ui.i];ui.test=!s;E('.c').classList.remove('f');E('.t').textContent=L('Configurons ta manette','Let’s set up your controller');E('.l').replaceChildren();E('.bar i').style.width=ui.i/ST.length*100+'%';voir([s?'skip':'ok',ui.i>0&&'back','redo',ui.std&&'std','later']);E('[data-a=ok]').textContent=ui.A.length?L('Continuer : choisir mes commandes','Next: choose my controls'):L('C’est bon, jouer','All good, play');
+    const s=ST[ui.i];ui.test=!s;E('.c').classList.remove('f');E('.t').textContent=L('Configurons ta manette','Let’s set up your controller');E('.l').replaceChildren();E('.bar i').style.width=ui.i/ST.length*100+'%';voir([s?'skip':'ok',ui.hist.length>0&&'back','redo',ui.std&&'std','later']);E('[data-a=ok]').textContent=ui.A.length?L('Continuer : choisir mes commandes','Next: choose my controls'):L('C’est bon, jouer','All good, play');
     E('.q').textContent=s?L(s[1],s[2]):L('Essaie tes boutons','Try your buttons');E('.h').classList.toggle('w',!!w);
-    E('.h').textContent=w||(s?(ui.i<2||s[0][0]==='r'&&s[0].length===2&&'xy'.includes(s[0][1])?L('Pousse-le à fond, puis relâche. ','Push it all the way, then release. ')+(ui.i<2?L('Si ta manette a un voyant ANALOG ou MODE, allume-le d’abord.','If it has an ANALOG or MODE light, turn it on first.'):''):L('Appuie sur la partie orange, puis relâche.','Press the orange part, then release.')):L('La touche pressée doit s’allumer au bon endroit. Sinon, clique sur « Recommencer ».','The part you press must light up. If not, click “Start over”.'));
+    E('.h').textContent=w||(s?(ui.i<2||s[0][0]==='r'&&s[0].length===2&&'xy'.includes(s[0][1])?L('Pousse-le à fond, puis relâche. ','Push it all the way, then release. ')+(ui.i<2?L('Si ta manette a un voyant ANALOG ou MODE, allume-le d’abord.','If it has an ANALOG or MODE light, turn it on first.'):''):L('Appuie sur la partie orange, puis relâche.','Press the orange part, then release.')):(ui.su?L('Je connais cette manette. Allume son voyant ANALOG, puis vérifie. ','I know this controller. Turn its ANALOG light on, then check. '):'')+L('La touche pressée doit s’allumer au bon endroit. Sinon, clique sur « Recommencer ».','The part you press must light up. If not, click “Start over”.'));
     if(s)paint(k=>k===s[0]?'#ff8a24':ui.map[k]?'#2f7d5b':'#40587a');
   }
-  function put(b){const s=ST[ui.i];if(!s)return;ui.map[s[0]]=b;ui.i++;ui.cur=null;ui.idle=0;show()}
+  function put(b){const s=ST[ui.i];if(!s)return;const m={[s[0]]:b},k=s[0],op=x=>({k:'a',i:x.i,v:2*x.r-x.v,r:x.r});
+    // une réponse en donne parfois d'autres : croix lue sur un axe, stick ou croix absents
+    if(!b){if(k==='du')m.dd=m.dl=m.dr=null;if(k==='lx')m.ly=null;if(k==='rx')m.ry=null}
+    else if(b.k==='a'&&k==='du'){if(Math.abs(ui.rest[b.i])>1.05){if(Math.abs(b.v+1)<.1){m.dd=A1(b.i,.143);m.dl=A1(b.i,.714);m.dr=A1(b.i,-.429)}}else m.dd=op(b)}
+    else if(b.k==='a'&&k==='dl'&&Math.abs(ui.rest[b.i])<=1.05)m.dr=op(b);
+    Object.assign(ui.map,m);ui.hist.push({i:ui.i,l:Object.keys(m)});while(ST[ui.i]&&ST[ui.i][0]in ui.map)ui.i++;ui.cur=null;ui.idle=0;show()}
   function same(a,b){return a&&b&&a.k===b.k&&a.i===b.i&&(a.k==='b'||Math.abs(a.v-b.v)<.2)}
   function accept(c,p){
     const s=ST[ui.i],k=s[0],stick=AX.includes(k),ana=L('Le mode ANALOG semble éteint : allume-le (bouton ANALOG ou MODE), puis réessaie.','ANALOG mode seems off: turn it on (ANALOG or MODE button), then try again.');
