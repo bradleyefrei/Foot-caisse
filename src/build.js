@@ -24,6 +24,7 @@ const netJs=rep(L(816,834),
 const react=rep(L(162,183),["if(cars&&cars[0]){cars[0].emo=emoji;cars[0].emT=120}","const q=cars[me()];if(q){q.emo=emoji;q.emT=120}"],
  ["if(quick[e.code]&&!e.repeat){","if(quick[e.code]&&started&&!homeOpen&&!menuOpen&&!e.repeat){"]);
 const pad=rep(L(921,943),
+ ["<p><button data-r='_reset'>${T('rst')}</button></p>","<p><button id='mnc'>🎮 ${T('mnc')}</button> <button data-r='_reset'>${T('rst')}</button></p>"],
  ["<label><input id='ballAssist' type='checkbox' ${S.ballAssist?'checked':''}> <b>Assistance de conduite vers le ballon (expérimental)</b></label><p><small>Le ballon réel sert de cible. Le stick horizontal ajuste l'angle d'approche ; le stick vertical contrôle l'accélération et le recul. Le ballon garde sa physique normale.</small></p>","<label><input id='ballAssist' type='checkbox' ${S.asst?'checked':''}> <b>${T('asst')}</b></label><p><small>${T('asstd')}</small></p>"],
  ["+R(T('a_jump'),bn('jump')","+R(T('a_gas'),bn('gas'),'','')+R(T('a_brake'),bn('brake'),'','')\n  +R(T('a_jump'),bn('jump')"],
  ["+R(T('a_cam'),bn('cam'),'C','C')","+R(T('a_cam'),bn('cam'),'C','L')"],
@@ -43,7 +44,7 @@ addEventListener('keydown',e=>{if(e.target&&['INPUT','SELECT','TEXTAREA'].includ
   if(e.code==='Escape'&&menuOpen&&started){menuOpen=false;$('menu').style.display='none'}else if(!e.repeat&&(e.code==='Escape'||e.code==='KeyP'))togglePause();
   if(play&&/^(Arrow|Space|Slash|Quote)/.test(e.code))e.preventDefault();if(play&&e.code==='Enter'&&e.target&&e.target.tagName==='BUTTON'&&!paused)e.preventDefault()});
 addEventListener('keyup',e=>{const c=e.code,w=35-(performance.now()-(kd[c]||0));if(w>0)setTimeout(()=>{keys[c]=0},w);else keys[c]=0});
-${src('pad.js')}${rep(L(205),['.filter(Boolean)}','.filter(Boolean).map(fixPad)}'])}
+${src('pad.js')}${rep(L(205),['return [...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean)}','const l=Manette.pads().map(fixPad);padBlocked=Manette.bloquee;return l}'])}
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;mouse[0]=mouse[2]=false;if(started&&!net.live&&!paused&&(state==='play'||state==='intro'))togglePause(true)});
 cv.addEventListener('pointerdown',e=>{if(started&&!homeOpen&&!menuOpen&&e.pointerType==='mouse')mouse[e.button]=true});
 addEventListener('pointerup',e=>{mouse[e.button]=false});cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -51,7 +52,7 @@ ${L(236,239)}`;
 const DMs=`const DM={gas:[7],brake:[6],jump:[0],boost:[1],drift:[2,4],cam:[3],dodge:[5],power:[11],pause:[9],horn:[10],emote:[8],reset:[16],oUp:[12],oDn:[13],oLf:[14],oRt:[15]};
 S.map=Object.assign({},DM,S.map2||{});S.map2=S.map;`;
 const js=[
- "const cv=document.getElementById('c'),g=cv.getContext('2d');",src('engine.js'),
+ "const cv=document.getElementById('c'),g=cv.getContext('2d');",src('engine.js'),src('manette.js'),
  L(633,635),`const LVS=[{ai:.3,g:650},{ai:.65,g:650},{ai:.65,g:270},{ai:1,g:650}];`,strings,L(686,694),base,rep(L(695,697),[",deco,pts,FM,fwT=0;const camT={x:0,z:0};",';']),src('ui1.js'),L(698,703),
  src('game.js').replace("(S.cam?95:115)","110"),
  'let xpTotal=0;'.slice(0,0)+react,L(190),L(445,450),
@@ -65,6 +66,11 @@ function loop(ts){
   try{draw()}catch(e){lastErr=e.message;console.error(e)}
   if(R3D){try{render3()}catch(e){lastErr=e.message;console.error('Rendu 3D, retour au mode 2D :',e);R3D=false;$('gl').style.display='none';$('renderBadge').textContent='2D MODE'}}
 }
+let mnP=false;
+Manette.init({lang:()=>S.lang,peutOuvrir:()=>!net.live,
+  ouverture(){for(const k in keys)keys[k]=0;mnP=started&&!homeOpen&&!menuOpen&&!paused&&state!=='end';if(mnP)togglePause(true)},
+  fermeture(){for(const k in keys)keys[k]=0;if(mnP)togglePause(false);mnP=false;if(menuOpen&&!homeOpen)menu()}});
+mn.addEventListener('click',e=>{if(e.target.closest('#mnc')&&!Manette.ouvrir())$('bt').textContent=T('nopad')});
 refreshXP();
 requestAnimationFrame(ts=>{last=ts;loop(ts)});`,L(1046,1050)].join('\n');
 fs.writeFileSync(P+'../Foot-Caisse.html','<!doctype html>\n<!-- Foot-Caisse 5.0 : fusion de Foot-Caisse et de la v4.3.4-dev, avec moteur 3D façon Rocket League. -->\n'+head+'\n<script>\n'+js+'\n</script>\n</body>\n</html>\n');

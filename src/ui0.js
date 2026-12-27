@@ -9,6 +9,7 @@ loc:'Joueurs sur cet ordinateur',loc1:'1 joueur',loc2:'2 joueurs, écran partag�
 a_gas:'Accélérer',a_brake:'Freiner / reculer',a_boost:'Turbo',a_drift:'Dérapage / tonneau',a_cam:'Caméra ballon',a_dodge:'Esquive directe',a_reset:'Replacer',
 sg:'Stick gauche = tourner ; en l’air, orienter la voiture',mouse:'Souris : clic gauche = turbo, clic droit = saut. Touche V : regarder derrière. Réactions : F1 à F6. Joueur 2, caméra ballon : touche L.',
 asst:'Assistance de conduite vers le ballon (stick)',asstd:'Au sol, la voiture s’oriente d’elle-même vers le ballon ; le stick ajuste l’angle.',
+mnc:'Reconfigurer ma manette',
 pd1:'Choisis le joystick de conduite, puis associe chaque action : clique dessus et appuie sur le bouton voulu. Sans gâchette, pousser le stick vers le haut ou le bas fait aussi avancer ou reculer.',
 stickNote:'L’autre joystick fait tourner la caméra.'});
 Object.assign(D.en,{l0d:'Slow bots. Learn to jump and aim.',l1d:'Solid bots: dodges, passes and a few aerials.',l2d:'Low gravity: giant jumps and a floating ball.',l3d:'Fast bots: aerials and demolitions.',
@@ -21,5 +22,6 @@ loc:'Players on this computer',loc1:'1 player',loc2:'2 players, split screen',du
 a_gas:'Accelerate',a_brake:'Brake / reverse',a_boost:'Boost',a_drift:'Powerslide / air roll',a_cam:'Ball cam',a_dodge:'Quick dodge',a_reset:'Reset',
 sg:'Left stick = steer; in the air, rotate the car',mouse:'Mouse: left click = boost, right click = jump. V key: look behind. Reactions: F1 to F6. Player 2 ball cam: L key.',
 asst:'Drive assist toward the ball (stick)',asstd:'On the ground the car turns toward the ball by itself; the stick adjusts the angle.',
+mnc:'Set up my controller again',
 pd1:'Choose the driving stick, then bind each action: click it and press the button you want. Without triggers, pushing the stick up or down also drives.',
 stickNote:'The other stick turns the camera.'});
