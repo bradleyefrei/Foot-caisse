@@ -3,19 +3,21 @@ const Z=(f,e)=>S.lang==='en'?e:f;
 LVS.push({ai:.48,g:650},{ai:.85,g:650},{ai:1.1,g:650,bb:7},{ai:.8,g:420});
 const LVO=[0,4,1,5,3,6,2,7],XPF=[.5,1,1,1.5,.75,1.25,2,1.25];   // ordre d'affichage, multiplicateur de gains
 Object.assign(D.fr,{l3:'Champion',l4:'Amateur',l5:'Expert',l6:'Légende',l7:'Mars',l4d:'Les robots commencent à défendre.',l5d:'Passes, frappes aériennes et peu d’erreurs.',l6d:'Presque sans erreur, avec un turbo qui se recharge.',l7d:'Gravité réduite et robots solides.',
- m3:'Carrière',m4:'Tournoi',m5:'Arsenal',m6:'Contre-la-montre',m7:'Défis',m8:'Sur mesure',m3d:'30 niveaux, 5 mondes et 90 étoiles à gagner.',m4d:'Quart, demie, finale : remporte les trois coupes.',m5d:'Un pouvoir au hasard toutes les 8 secondes : gel, aimant, éclair…',m6d:'60 secondes. But marqué : +15 s. But pris : −10 s.',m7d:'Tirs, aériens et arrêts : 6 séries de 5 essais.',m8d:'Ballon géant, turbo infini, super rebond : invente tes règles.'});
+ m3:'Carrière',m4:'Tournoi',m5:'Arsenal',m6:'Contre-la-montre',m7:'Défis',m8:'Sur mesure',m9:'Défi de la semaine',m9d:'Les mêmes règles pour tous, un classement chaque semaine.',m3d:'30 niveaux, 5 mondes et 90 étoiles à gagner.',m4d:'Quart, demie, finale : remporte les trois coupes.',m5d:'Un pouvoir au hasard toutes les 8 secondes : gel, aimant, éclair…',m6d:'60 secondes. But marqué : +15 s. But pris : −10 s.',m7d:'Tirs, aériens et arrêts : 6 séries de 5 essais.',m8d:'Ballon géant, turbo infini, super rebond : invente tes règles.'});
 Object.assign(D.en,{l3:'Champion',l4:'Amateur',l5:'Expert',l6:'Legend',l7:'Mars',l4d:'Bots start to defend.',l5d:'Passes, aerials and few mistakes.',l6d:'Almost flawless, with recharging boost.',l7d:'Reduced gravity and solid bots.',
- m3:'Career',m4:'Tournament',m5:'Arsenal',m6:'Time attack',m7:'Drills',m8:'Custom',m3d:'30 levels, 5 worlds and 90 stars to win.',m4d:'Quarter, semi, final: win all three cups.',m5d:'A random power every 8 seconds: freeze, magnet, lightning…',m6d:'60 seconds. Goal scored: +15 s. Goal conceded: −10 s.',m7d:'Shots, aerials and saves: 6 sets of 5 tries.',m8d:'Giant ball, endless boost, super bounce: make your own rules.'});
-const MIC=['⏱️','🥅','🎯','🗺️','🏆','🧨','⏳','🏹','🧪'];
+ m3:'Career',m4:'Tournament',m5:'Arsenal',m6:'Time attack',m7:'Drills',m8:'Custom',m9:'Weekly challenge',m9d:'Same rules for everyone, a new leaderboard each week.',m3d:'30 levels, 5 worlds and 90 stars to win.',m4d:'Quarter, semi, final: win all three cups.',m5d:'A random power every 8 seconds: freeze, magnet, lightning…',m6d:'60 seconds. Goal scored: +15 s. Goal conceded: −10 s.',m7d:'Shots, aerials and saves: 6 sets of 5 tries.',m8d:'Giant ball, endless boost, super bounce: make your own rules.'});
+const MIC=['⏱️','🥅','🎯','🗺️','🏆','🧨','⏳','🏹','🧪','🏅'];
 
 // ----- sauvegarde : pièces, achats, étoiles -----
-let ECO={c:0,buy:[],st:[],dr:[],cup:0,tn:null,best:0,day:null};
-(()=>{let d=null;try{d=JSON.parse(localStorage.getItem('fc_eco')||'null')}catch(e){}if(!d||typeof d!=='object')return;
-  const st=(a,n)=>Array.from({length:n},(_,i)=>intIn(Array.isArray(a)?a[i]:0,0,3,0));
+let ECO;
+function litEco(d){
+  const ECO={c:0,buy:[],st:[],dr:[],cup:0,tn:null,best:0,day:null,wk:null,ss:null};if(!d||typeof d!=='object')return ECO;const st=(a,n)=>Array.from({length:n},(_,i)=>intIn(Array.isArray(a)?a[i]:0,0,3,0));
   ECO.c=intIn(d.c,0,9999999,0);ECO.buy=Array.isArray(d.buy)?d.buy.filter(x=>typeof x==='string').slice(0,200):[];ECO.st=st(d.st,30);ECO.dr=st(d.dr,6);ECO.cup=intIn(d.cup,0,3,0);ECO.best=intIn(d.best,0,999,0);
   const t=d.tn;if(t&&Array.isArray(t.br)&&t.br.length===8&&[...t.br].sort().join()==='0,1,2,3,4,5,6,7'&&t.br[0]===0&&Array.isArray(t.w)&&t.w.length<=3&&t.w.every((w,i)=>Array.isArray(w)&&w.length===(4>>i)&&w.every(x=>intIn(x,0,7,-1)>=0)))ECO.tn={cup:intIn(t.cup,0,2,0),br:t.br,w:t.w,end:t.end===1?1:t.end===-1?-1:0};
-  if(d.day&&typeof d.day.d==='string'&&Array.isArray(d.day.p))ECO.day={d:d.day.d,p:[0,1,2].map(i=>intIn(d.day.p[i],0,9999,0))}})();
-const eco=()=>{try{localStorage.setItem('fc_eco',JSON.stringify(ECO))}catch(e){}};
+  if(d.day&&typeof d.day.d==='string'&&Array.isArray(d.day.p))ECO.day={d:d.day.d,p:[0,1,2].map(i=>intIn(d.day.p[i],0,9999,0))};
+  if(d.wk)ECO.wk={s:intIn(d.wk.s,0,1e5,0),b:intIn(d.wk.b,0,4000,0)};if(d.ss)ECO.ss={n:intIn(d.ss.n,0,1e5,0),p:intIn(d.ss.p,0,99999,0)};return ECO}
+{let d=null;try{d=JSON.parse(localStorage.getItem('fc_eco')||'null')}catch(e){}ECO=litEco(d)}
+const eco=()=>{try{localStorage.setItem('fc_eco',JSON.stringify(ECO))}catch(e){}garder()};
 const star=i=>ECO.st[i]||0,stars=()=>ECO.st.reduce((a,b)=>a+(b||0),0),open=i=>i===0||star(i-1)>0;
 
 // ----- carrière : [nom, name, type, équipe, force des robots, minutes, règles spéciales, objectif] -----
@@ -73,6 +75,7 @@ function rules(){
   else if(S.mode===6)Object.assign(r,{dur:60,noOT:true,solo:true});
   else if(S.mode===7)Object.assign(r,{b:2,n:1,solo:true,sub:DRL[CUR.dr].sv?Z('Empêche le ballon d’entrer !','Keep the ball out!'):Z('Marque !','Score!')});
   else if(S.mode===8)r.mu=muOf();
+  else if(S.mode===9){const d=defi();Object.assign(r,{dur:120,noOT:true,solo:true,n:d.t,lv:{ai:d.ai,g:650},mu:d.mu,th:d.th,xp:1,name:Z(d.n,d.en),sub:muTxt(d.mu)})}
   return r;
 }
 function applyRules(r){
@@ -120,16 +123,17 @@ function mission(v,out){today().forEach(q=>{const a=v[q.m[0]]||0,b=q.v;if(!a||b>
 
 // ----- fin de partie : pièces et étoiles -----
 function finish(){
-  RES=null;if(net.live)return;const c=cars[0],d=score[0]-score[1],win=d>0,L=[],r=RES={L,m:R.m,win,st:0,next:null};if(R.b===2&&R.m!==7)return;
+  RES=null;if(net.live){netFin();return}const c=cars[0],d=score[0]-score[1],win=d>0,L=[],r=RES={L,m:R.m,win,st:0,next:null};if(R.b===2&&R.m!==7)return;
   if(R.m===7){const k=CUR.dr,s=Math.max(0,score[0]-2),o=ECO.dr[k]||0;r.st=s;msg=score[0]+' / 5';msgColor='#ffe08a';if(s>o){ECO.dr[k]=s;L.push([Z('Nouvelles étoiles','New stars'),(s-o)*30])}else if(score[0])L.push([Z('Essais réussis','Successful tries'),score[0]*2])}
   else{
     const k=R.xp;if(c.g)L.push([Z('Buts marqués : ','Goals scored: ')+c.g,Math.round(10*k)*c.g]);
-    if(R.m===6){msg=Z('TEMPS ÉCOULÉ : ','TIME UP: ')+score[0]+Z(score[0]>1?' BUTS':' BUT',score[0]===1?' GOAL':' GOALS');msgColor='#ffe08a';if(score[0]>ECO.best){L.push([Z('Nouveau record','New record'),(score[0]-ECO.best)*15]);ECO.best=score[0]}}
+    if(R.m===9)defiFin(c,L);
+    else if(R.m===6){msg=Z('TEMPS ÉCOULÉ : ','TIME UP: ')+score[0]+Z(score[0]>1?' BUTS':' BUT',score[0]===1?' GOAL':' GOALS');msgColor='#ffe08a';if(score[0]>ECO.best){L.push([Z('Nouveau record','New record'),(score[0]-ECO.best)*15]);ECO.best=score[0]}}
     else if(win)L.push([Z('Victoire','Win'),Math.round(50*k)]);
     if(mvp===c&&c.pts)L.push([Z('Meilleur joueur','MVP'),20]);
     if(R.m===3){const s=win?1+(d>=2?1:0)+(objOk(CAR[CUR.st][7],c,d)?1:0):0,o=star(CUR.st);r.st=s;if(s>o){ECO.st[CUR.st]=s;L.push([Z('Nouvelles étoiles','New stars'),(s-o)*40])}if(win&&CUR.st<29)r.next=CUR.st+1}
     if(R.m===4){tnDone(win);const t=ECO.tn;if(t.end===1)L.push([Z('Coupe : ','Cup: ')+Z(CUP[t.cup][0],CUP[t.cup][1]),CUP[t.cup][4]]);else if(win)r.next=0}
     mission({g:c.g,s:c.s,t:c.sh+c.g,d:c.dm,a:c.a,m:mvp===c&&c.pts?1:0,w:win&&R.m!==6?1:0,p:1},L);
   }
-  r.sum=L.reduce((a,b)=>a+b[1],0);ECO.c+=r.sum;eco();if(R.m===3)for(let i=0;i<30;i++)ECO.st[i]=star(i);
+  r.sum=L.reduce((a,b)=>a+b[1],0);ECO.c+=r.sum;eco();saiAdd(r.sum);if(R.m===3)for(let i=0;i<30;i++)ECO.st[i]=star(i);
 }

@@ -1,0 +1,10 @@
+{
+  // Réglages Cloudflare. Les clés Stripe n'ont rien à faire ici : elles se rangent dans les « Secrets » de Cloudflare.
+  "name": "foot-caisse",
+  "main": "serveur/worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./site" },
+  "d1_databases": [{ "binding": "DB", "database_name": "foot-caisse" }],
+  "durable_objects": { "bindings": [{ "name": "SALON", "class_name": "Salon" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Salon"] }]
+}

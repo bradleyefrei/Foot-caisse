@@ -239,7 +239,7 @@ function anyPress(){
 }
 
 function stepCar(c,inp){
-  // Rocket League-style controls: left/right steer, up accelerates, down reverses.
+  // Car controls: left/right steer, up accelerates, down reverses.
   let rawSteer=Math.max(-1,Math.min(1,inp.s));
   // Assistance expérimentale : le ballon réel sert de cible, sans modifier sa physique.
   // L'axe horizontal décale le point d'approche autour du ballon ; l'axe vertical gère l'élan.
@@ -818,7 +818,7 @@ function startNet(){net.live=true;net.role=net.host?'h':'g';net.sm=S.mode;S.mode
 function quitNet(){const was=net.live;net.live=false;net.role=null;if(net.room){net.room.leave().catch(()=>{});net.room=null}if(was)S.mode=net.sm;toHome()}
 async function netJoin(code,host){
   try{
-    const R=await serveur.use('room');if(!R){nmsg(T('noroom'));return}
+    const R=await null;if(!R){nmsg(T('noroom'));return}
     if(net.room){try{await net.room.leave()}catch(e){}}
     const rm=await R.join(code);net.room=rm;net.host=host;net.live=false;
     rm.on('st',m=>{if(!m.isMe&&net.role==='g')gApply(m.data)});

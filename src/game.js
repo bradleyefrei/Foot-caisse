@@ -5,8 +5,8 @@ const nLoc=()=>net.live?1:(S.loc===2&&!R.solo?2:1),me=()=>net.role==='g'?1:0;
 function useAI(){return nLoc()<2&&!net.live&&R.b!==2}
 function nameOf(c){return c.i<2?teamName(c.t):['Turbo','Piston','Gomme','Boulon'][c.i-2]||'Bot'}
 function build(){const solo=R.b===2&&!net.live&&nLoc()<2;setup(net.live||R.b===2?1:R.n,solo);cars.forEach(c=>c.inf=(R.b===2||MU.inf)&&!net.live);camCut=true}
-function newGame(){applyRules(rules());RES=null;endUI(false);score=[0,0];time=R.dur;ot=false;feed=[];statsSaved=false;msgColor='#ffffff';msg='';lastGoal=null;
-  try{oppC=useAI()?randomOpponentColor():-1;look()}catch(e){}
+function newGame(){applyRules(rules());net.fini=false;if(R.m===9)defiStart();RES=null;endUI(false);score=[0,0];time=R.dur;ot=false;feed=[];statsSaved=false;msgColor='#ffffff';msg='';lastGoal=null;
+  try{oppC=useAI()||net.live?randomOpponentColor():-1;look()}catch(e){}
   build();cars.forEach(c=>c.pj=true);state='intro';st=R.b===2&&!net.live?1:3;mvp=null;if(R.m===7)drillPlace()}
 let mvp=null,oppC=-1;
 function attract(){applyRules({b:0,m:0,first:5,n:2,dur:300,xp:1,mu:{}});oppC=-1;score=[0,0];time=300;ot=false;feed=[];setup(1,true);place(cars[0],0,0,0);ball.p=[-110,RB,-310];cars[0].inf=false;state='play';camCut=true;look()}
@@ -31,6 +31,7 @@ function input(pi){
     if(M.boost.some(bt))b=true;if(M.jump.some(bt))j=true;if(M.dodge.some(bt))dg=true;if(M.power.some(bt))pw=true;if(M.drift.some(bt))dr=true;
     const o2=o?0:2;view[pi].rx=p.axes.length>=o2+2?ax(o2):0;
   }else view[pi].rx=0;
+  if(pi===0&&TC.on){if(p&&(analog||p.buttons.some(q=>q.pressed)))tcSet(false);const q=TC.b;x+=TC.x;y+=TC.y;if(TC.x||TC.y)analog=true;if(q.f)th-=1;else if(q.g||q.b)th+=1;b=b||!!q.b;j=j||!!q.j;dr=dr||!!q.r;pw=pw||!!q.p}
   x=clamp(x,-1,1);y=clamp(y,-1,1);th=clamp(th,-1,1);
   const I={th,st:x,pi:y,ya:x,ro:0,b,j,dr,pw};
   if(c){
@@ -98,10 +99,11 @@ function gApply(d){
   if(![...d.c.map(a=>a.slice(0,3)),d.b.slice(0,3)].every(p=>Math.abs(p[0])<7000&&Math.abs(p[2])<5000&&p[1]>-200&&p[1]<2400))return;
   if(![...d.c.map(a=>a.slice(3,6)),d.b.slice(3,6)].every(v=>v.every(x=>Math.abs(x)<=7000)))return;
   if(!d.s.every(v=>Number.isSafeInteger(v)&&v>=0&&v<1e6)||!Number.isFinite(d.t)||d.t<0||d.t>1e5||!Number.isFinite(d.w)||d.w<0||d.w>10||!['intro','play','goal','end'].includes(d.k)||![0,1].includes(d.g)||typeof d.m!=='string'||d.m.length>120||typeof d.p!=='string')return;
-  net.lastSeq=d.q;const pk=state;net.target=d;net.age=0;score=d.s.slice();time=d.t;state=d.k;st=d.w;msg=d.m;net.g=d.g;ot=!!d.o;ball.dead=!!d.x;
+  net.lastSeq=d.q;const pk=state;if(pk==='end'&&d.k!=='end'){net.fini=false;statsSaved=false}net.target=d;net.age=0;score=d.s.slice();time=d.t;state=d.k;st=d.w;msg=d.m;net.g=d.g;ot=!!d.o;ball.dead=!!d.x;
   PADS.forEach((p,i)=>p.t=d.p[i]==='0'?1:0);if(d.go&&goT<=0&&pk==='intro')goT=.9;
   if(d.k==='goal'&&pk!=='goal'){msgColor=COL[d.g];if(d.g===1)awardGoalXP(0);fx(null,'goal');burst3(d.g,ball.p)}
-  if(d.k==='end'&&pk!=='end'){endT=0;const w=score[0]===score[1]?-1:score[0]>score[1]?0:1;msgColor=w<0?'#ffffff':COL[w];mvp=cars[cars[1].pts>cars[0].pts?1:0]}
+  if(d.k==='end'&&pk!=='end'){endT=0;const w=score[0]===score[1]?-1:score[0]>score[1]?0:1;msgColor=w<0?'#ffffff':COL[w];mvp=cars[cars[1].pts>cars[0].pts?1:0];finishStats();netFin()}
+  msg=d.k==='end'?(score[0]===score[1]?T('draw'):teamName(score[0]>score[1]?0:1)+' '+T('wins')):d.k==='goal'?T('goal')+' '+teamName(d.g):'';
   if(d.k==='intro'&&pk!=='intro')camCut=true;
 }
 function guestTick(dt){
@@ -172,10 +174,10 @@ function buildCar(col,sk){
 }
 let _st;function softTex(){if(_st)return _st;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),r=x.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(1,'#fff0');x.fillStyle=r;x.fillRect(0,0,64,64);return _st=new THREE.CanvasTexture(c)}
 function look(){
-  for(let i=0;i<2;i++)COL[i]=PAL[i===1&&oppC>=0?oppC:S.cl[i]];
+  for(let i=0;i<2;i++)COL[i]=PAL[net.live?(i===me()?S.cl[0]:oppC>=0?oppC:S.cl[1]):i===1&&oppC>=0?oppC:S.cl[i]];
   if(!R3D)return;
   carM.forEach(m=>{scene.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})});carM=[];
-  for(let i=0;i<6;i++){const m=buildCar(COL[i%2],i<2?S.sk[i]:(S.sk[i%2]+(i>>1))%4);m.visible=false;scene.add(m);carM.push(m);trails[i].mat.color.set(COL[i%2])}
+  for(let i=0;i<6;i++){const m=buildCar(COL[i%2],i<2?(net.live?(i===me()?S.sk[0]:net.osk||0):S.sk[i]):(S.sk[i%2]+(i>>1))%4);m.visible=false;scene.add(m);carM.push(m);trails[i].mat.color.set(COL[i%2])}
   arenaColors();paintGrass(S.th);
 }
 let sides=[],goalMats=[[],[]];
@@ -359,8 +361,8 @@ function draw(){
     g.font='700 '+F(13,'system-ui,sans-serif');txt(l.t,l.x,l.y,l.c,4);if(l.e.emT>0){g.font=F(24,'system-ui');g.fillText(l.e.emo,l.x,l.y-20*u)}});
   cars.forEach(c=>{if(c.emT>0)c.emT--});
   const two=nLoc()===2&&state!=='replay'&&state!=='end',my=cars[me()];
-  if(state!=='end'&&state!=='replay'){const hs=two?[0,1]:[me()];hs.forEach((i,k)=>{const c=cars[i],r=(two?38:50)*u,b=two?H/2*(k+1):H;gauge(W-r*1.5,b-r*1.45,r,c);
-      if(c.sup){g.font='800 '+F(11,'system-ui,sans-serif');txt(T('sup'),W-r*1.5,b-r*2.75,'#fff',3)}
+  if(state!=='end'&&state!=='replay'){const hs=two?[0,1]:[me()];hs.forEach((i,k)=>{const c=cars[i],r=(two?38:50)*u,b=two?H/2*(k+1):H;const gx=TC.on&&!two?W*(W>H?.33:.5):W-r*1.5;gauge(gx,TC.on&&!two&&W<H?H*.24:b-r*1.45,TC.on&&!two?r*.8:r,c);
+      if(c.sup){g.font='800 '+F(11,'system-ui,sans-serif');txt(T('sup'),gx,b-r*2.75,'#fff',3)}
       if(c.demo>0){g.font=F(30);txt(T('dem')+' '+Math.ceil(c.demo),W/2,b-H/(two?4:3),'#ff6b5a')}});
     if(two){g.fillStyle='#05080f';g.fillRect(0,H/2-2,W,4)}}
   // fil des actions

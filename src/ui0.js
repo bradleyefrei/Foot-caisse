@@ -1,4 +1,4 @@
-// --- textes de la version Rocket ---
+// --- textes de la version 3D ---
 Object.assign(D.fr,{l0d:'Robots lents. Idéal pour apprendre à sauter et à viser.',l1d:'Robots solides : esquives, passes et quelques frappes aériennes.',l2d:'Faible gravité : sauts géants et ballon qui plane.',l3d:'Robots rapides : frappes aériennes et démolitions.',
 c1:'Z Q S D ou flèches, Espace = saut, Maj gauche = turbo, X = dérapage / tonneau, C = caméra ballon.',c2:'Écran partagé : à activer dans Menu › Joueurs. Entrée = saut, Maj droite = turbo.',
 m0d:'Chrono, puis prolongation en but en or si égalité.',m1d:'Sans chrono : 5 buts pour gagner.',m2d:'Turbo infini, sans adversaire. R replace le ballon.',
