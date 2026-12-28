@@ -3,7 +3,7 @@ const L=(a,b)=>V.slice(a-1,b||a).join('\n');
 const rep=(s,...rs)=>{for(const[a,b]of rs){const n=s.split(a).length-1;if(n!==1)throw Error(n+' x '+a.slice(0,80));s=s.replace(a,()=>b)}return s};
 const src=f=>fs.readFileSync(P+f,'utf8');
 let head=rep(L(45,156),
- ['<title>Foot-Caisse — v4.3.4-dev</title>','<title>Foot-Caisse</title>'],
+ ['<title>Foot-Caisse — v4.3.4-dev</title>','<title>Foot-Caisse</title>\n<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'+encodeURIComponent(fs.readFileSync(P+'../logo.svg','utf8').replace(/\r?\n/g,''))+'">'],
  ['<button id="mb" type="button">☰ MENU</button>','<button id="fs" type="button">⛶</button><button id="mb" type="button">☰ MENU</button>'],
  [L(141,144)+'\n',''],
  ['.hudTeam strong{','#menu h2{display:none}#matchHud .hudTeam,#matchHud .hudClock{flex:1 1 0}#home{background:radial-gradient(ellipse at 50% 42%,#0a2038c9,#06101d99 60%,#030711cc)!important}#wrap:fullscreen{width:100vw;max-height:none;height:100vh;border:0;border-radius:0}#reactionBar{left:16px!important;bottom:14px!important;transform:none!important;opacity:.55}#reactionBar:hover{opacity:1}#reactionBar button{width:30px!important;height:29px!important;font-size:16px!important}#c{cursor:default}\n.hudTeam strong{']);
