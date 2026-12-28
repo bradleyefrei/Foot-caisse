@@ -384,7 +384,7 @@ function draw(){
   if(goT>0&&state==='play'){g.globalAlpha=Math.min(1,goT*2);g.font=F(86);txt(T('go'),W/2,H*.5,'#ffe08a',10);g.globalAlpha=1}
   if(R.b===0&&!ot&&state==='play'&&time<=0){g.font=F(24);txt('0:00',W/2,H*.2,'#ff6b5a')}
   if(state==='goal'){g.fillStyle='#05080fb0';g.fillRect(0,H*.36,W,96*u);let z=46;g.font=F(z);while(g.measureText(msg).width>W*.92&&z>16)g.font=F(z-=3);txt(msg,W/2,H*.36+50*u,msgColor,7);if(goalSpd&&!net.live||net.role==='h'){g.font='800 '+F(16,'system-ui,sans-serif');txt(goalSpd+' km/h',W/2,H*.36+80*u,'#fff',4)}}
-  if(clipOn()){g.font=F(20);txt('● '+Z('Je filme ton but…','Filming your goal…'),W/2,H-40*u,'#ff6b5a')}
+  if(clipOn()){g.font=F(20);txt(CF.pret?'● '+Z('Je filme ton but…','Filming your goal…'):Z('Je prépare la caméra…','Getting the camera ready…'),W/2,H-40*u,'#ff6b5a')}
   else if(state==='replay'){g.font=F(20);txt('● '+T('rpl'),W/2,H-52*u,'#ff6b5a');g.font='700 '+F(12,'system-ui,sans-serif');txt(T('skip'),W/2,H-30*u,'#fff',3)}
   if(state==='end')board(W,H,u,F);
 }

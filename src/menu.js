@@ -94,7 +94,7 @@ function endUI(on){
   if(r.m===3){if(r.next!=null)B.push(['nx',Z('Niveau suivant','Next level')]);B.push(['re',r.win?Z('Rejouer','Play again'):Z('Réessayer','Try again')],['5',T('m3')])}
   else if(r.m===4)B.push(...(r.next===0?[['re',Z('Match suivant','Next match')]]:[]),['6',Z('Voir le tableau','See the bracket')]);
   else if(r.m===7)B.push(['re',Z('Rejouer','Play again')],['7',T('m7')]);else if(r.m===9)B.push(['re',Z('Rejouer','Play again')],['10',Z('Classement','Leaderboard')]);else B.push(['re',Z('Rejouer','Play again')],['0',T('tg')]);
-  if(clipOk())B.push(['v','🎬 '+Z('Vidéo de mon but','Video of my goal')]);
+  if(clipOk()&&(clipChauffe(),1))B.push(['v','🎬 '+Z('Vidéo de mon but','Video of my goal')]);
   B.push(['h',Z('Accueil','Home')]);
   eb.innerHTML=`${r.m===3||r.m===7?`<div class='bs'>${stx(r.st)}</div>`:''}<div class='gl'>${r.L.map(l=>`<span>${l[0]} ${coin('+'+l[1])}</span>`).join('')}</div><div class='bt'>${B.map((b,i)=>`<button data-e='${b[0]}' class='${i?'':'p'}'>${b[1]}</button>`).join('')}</div>`;
   ebT=performance.now();eb.style.display='flex';const b=eb.querySelector('button');if(b)b.focus();if(r.sum)tone(1040,.2,'sine',.12,sg,1560);
