@@ -100,7 +100,7 @@ function useItem(c){
 }
 HK.tick=dt=>{
   if(!started||homeOpen)return;
-  cars.forEach(c=>{if(MU.nb)c.boost=0;else if(LV.bb&&c.t===1&&c.demo<=0)c.boost=Math.min(100,c.boost+LV.bb*dt)});
+  cars.forEach(c=>{if(MU.nb)c.boost=0;else if(c.t===1&&c.demo<=0&&(LV.bb||c.bb))c.boost=Math.min(100,c.boost+Math.max(LV.bb||0,c.bb||0)*dt)});
   if(!MU.pow||state!=='play')return;
   cars.forEach(c=>{
     if(c.it==null){c.itT=(c.itT==null?4+c.i*.4:c.itT)-dt;if(c.itT<=0){c.it=Math.random()*ITM.length|0;c.bt=1+Math.random()*4;if(c.i===me())fx(c,'pad')}}
