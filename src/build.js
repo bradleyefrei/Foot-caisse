@@ -74,7 +74,9 @@ let mnP=false;
 mn.addEventListener('click',e=>{const t=e.target.closest('[data-rw]');if(!t||t.disabled)return;const[k,n]=t.dataset.rw.split(','),i=+n;if(!own(k,i))return;ac();if(k==='s')S.sk[0]=i;else if(k==='c')S.cl[0]=i;else if(k==='t')S.tr=i;else S.ex=i;sv();if(k==='s'||k==='c')look();menu()});
 const MNP=['gas','brake','jump','boost','drift','cam','power','pause'];
 const MNA=[...MNP,'dodge','horn','emote','reset','oUp','oDn','oLf','oRt'];
-Manette.init({jeu:'foot-caisse',actions:()=>MNA.map(a=>({id:a,fr:D.fr['a_'+a],en:D.en['a_'+a],def:S.map[a],requis:['gas','brake','jump','pause'].includes(a),plus:!MNP.includes(a)})),
+// Commandes choisies par l'auteur sur sa manette USB générique : prêtes sur tous les appareils.
+const MNR={gas:[5],brake:[4],jump:[7],boost:[6],drift:[2],cam:[3],power:[1],pause:[10],dodge:[0],horn:[11],emote:[],reset:[],oUp:[12],oDn:[13],oLf:[14],oRt:[15]};
+Manette.init({jeu:'foot-caisse',reglages:[{modele:/0079.*0006/,choix:MNR}],actions:()=>MNA.map(a=>({id:a,fr:D.fr['a_'+a],en:D.en['a_'+a],def:S.map[a],requis:['gas','brake','jump','pause'].includes(a),plus:!MNP.includes(a)})),
   choix(m){for(const a of MNA)if(Array.isArray(m[a]))S.map[a]=m[a].slice();S.map2=S.map;sv()},
   lang:()=>S.lang,peutOuvrir:()=>!net.live,
   ouverture(){for(const k in keys)keys[k]=0;mnP=started&&!homeOpen&&!menuOpen&&!paused&&state!=='end';if(mnP)togglePause(true)},
