@@ -50,7 +50,7 @@ const js=[
  L(633,635),`const LVS=[{ai:.3,g:650},{ai:.65,g:650},{ai:.65,g:270},{ai:1,g:650}];`,strings,rep(L(686,694),['S.sk[i],0,3,0)','S.sk[i],0,10,0)'],['S.cl[i],0,6,i)','S.cl[i],0,21,i)'],['S.lv,0,3,0)','S.lv,0,7,0)'],['S.mode,0,2,0)','S.mode,0,9,0)']),base,rep(L(695,697),[",deco,pts,FM,fwT=0;const camT={x:0,z:0};",';']),src('ui1.js'),L(698,703),src('modes.js'),src('tactile.js'),
  src('game.js').replace("(S.cam?95:115)","110"),
  'let xpTotal=0;'.slice(0,0)+react,rep(L(190),['PAL.map((_,i)=>i)','PAL.slice(0,7).map((_,i)=>i)'],['i!==S.cl[0] && i!==6','i!==S.cl[0]&&i!==6&&!(PROCHES[S.cl[0]]||[]).includes(i)']),rep(L(445,450),['  if(S.nm&&S.nm[team])',"  if(net.live){if(team!==me())return Z('Adversaire','Opponent');if(S.nm[0])return S.nm[0]}else if(S.nm&&S.nm[team])"],['(team===1&&oppC>=0)?oppC:S.cl[team]','net.live?S.cl[0]:(team===1&&oppC>=0)?oppC:S.cl[team]']),
- keys,ONL,src('rewards.js'),src('saison.js'),src('compte.js'),tuto,"let homeOpen=true,homeT=performance.now();const hm=document.createElement('div');hm.id='home';$('wrap').appendChild(hm);",L(759,762),rep(L(764,777),["S.mode!==2&&!statsSaved","R.b!==2&&!statsSaved"]),src('menu.js'),src('premium.js'),src('reseau.js'),src('portail.js'),L(891,892),DMs,rep(L(896,901),['Array.isArray(saved)&&saved.length?','Array.isArray(saved)&&(saved.length||!["gas","brake","jump","pause"].includes(a))?']),L(902,909),src('ui2.js'),pad,src('ui0.js'),hand,src('menu-clics.js'),
+ keys,ONL,src('atelier.js'),src('rewards.js'),src('saison.js'),src('compte.js'),tuto,"let homeOpen=true,homeT=performance.now();const hm=document.createElement('div');hm.id='home';$('wrap').appendChild(hm);",L(759,762),rep(L(764,777),["S.mode!==2&&!statsSaved","R.b!==2&&!statsSaved"]),src('bienvenue.js'),src('menu.js'),src('premium.js'),src('reseau.js'),src('portail.js'),L(891,892),DMs,rep(L(896,901),['Array.isArray(saved)&&saved.length?','Array.isArray(saved)&&(saved.length||!["gas","brake","jump","pause"].includes(a))?']),L(902,909),src('ui2.js'),pad,src('ui0.js'),hand,src('menu-clics.js'),
  `let pe2=false;setInterval(()=>{if(nLoc()<2)return;const p=pads()[1],d=!!(p&&S.map.cam.some(n=>p.buttons[n]&&p.buttons[n].pressed));if(d&&!pe2){S.bc[1]^=1;sv()}pe2=d},30);
 menuOpen=false;$('menu').style.display='none';attract();home();focusFirst();
 function loop(ts){
@@ -71,7 +71,7 @@ Manette.init({jeu:'foot-caisse',reglages:[{modele:/0079.*0006/,choix:MNR}],actio
   ouverture(){for(const k in keys)keys[k]=0;mnP=started&&!homeOpen&&!menuOpen&&!paused&&state!=='end';if(mnP)togglePause(true)},
   fermeture(){for(const k in keys)keys[k]=0;if(mnP)togglePause(false);mnP=false;if(menuOpen&&!homeOpen)menu()}});
 mn.addEventListener('click',e=>{if(e.target.closest('#mnc')&&!Manette.ouvrir())$('bt').textContent=T('nopad')});
-refreshXP();prInit();
+refreshXP();prInit();bienvenue();
 requestAnimationFrame(ts=>{last=ts;loop(ts)});`,L(1046,1050)].join('\n');
 {const i=head.lastIndexOf('</style>');head=head.slice(0,i)+src('menu.css')+head.slice(i)}
 fs.writeFileSync(P+'../Foot-Caisse.html','<!doctype html>\n<!-- Foot-Caisse 6.0 : fusion de Foot-Caisse et de la v4.3.4-dev, avec moteur 3D. -->\n'+head+'\n<script>\n'+js+'\n</script>\n</body>\n</html>\n');

@@ -2,6 +2,7 @@
 $('mb').onclick=()=>openMenu(0);
 mn.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset,k=arm;arm=null;ac();
+  if(atClic(d,k))return;
   if(d.do==='x')return closeMenu();
   if(d.do==='rs'){if(k==='rs'){try{localStorage.removeItem('fc_stats')}catch(x){}refreshStats()}else arm='rs';return menu()}
   if(d.m==='3')return openMenu(5);if(d.m==='4')return openMenu(6);if(d.m==='7')return openMenu(7);if(d.m==='9')return openMenu(10);
@@ -26,3 +27,6 @@ mn.addEventListener('click',e=>{
 });
 const th0=toHome;toHome=function(){menuOpen=false;$('menu').style.display='none';ply=0;endUI(false);th0();attract();home();focusFirst()};
 mn.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.ck;if(k){prCk[k]=e.target.checked;menu()}});
+
+mn.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.fz;if(k){S.kt[ply][k]=intIn(+e.target.value,-10,10,0);sv();pvK='';preview(null)}});
+mn.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.fz){look();tenueEnv()}});

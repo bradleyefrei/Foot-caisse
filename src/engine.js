@@ -44,7 +44,8 @@ const PADS=[];
 // ===== État du match =====
 let cars=[],ball,score=[0,0],time=300,state='intro',st=3,msg='',ot=false,goT=0,clk=0,rec=[],repI=0,repN=0,pred=[],predT=0,threat=-1,touch=[],now=0,lastGoal=null,feed=[],goalSpd=0,LV={ai:.6,g:650};
 const HK={tick(){},fx(){},burst(){},boom(){},goalMsg(){return ''},after(){}};   // branché par l'affichage
-function mk(t,i){return{t,i,p:[0,HR,0],v:[0,0,0],f:[1,0,0],u:[0,1,0],r:[0,0,1],w:[0,0,0],boost:33,gnd:true,lock:0,jumped:false,dbl:false,jt:9,air:0,flip:0,ax:null,fd:null,pj:false,on:false,sup:false,demo:0,hc:0,yr:0,turt:0,wr:0,st:0,ai:{},pts:0,g:0,a:0,s:0,sh:0,dm:0}}
+const K1={v:1,a:1,t:1,m:1,f:1};   // performances d'origine ; l'atelier peut les changer (src/atelier.js)
+function mk(t,i){return{t,i,k:K1,p:[0,HR,0],v:[0,0,0],f:[1,0,0],u:[0,1,0],r:[0,0,1],w:[0,0,0],boost:33,gnd:true,lock:0,jumped:false,dbl:false,jt:9,air:0,flip:0,ax:null,fd:null,pj:false,on:false,sup:false,demo:0,hc:0,yr:0,turt:0,wr:0,st:0,ai:{},pts:0,g:0,a:0,s:0,sh:0,dm:0}}
 function face(c,a){c.f=[Math.cos(a),0,Math.sin(a)];c.u=[0,1,0];c.r=[-Math.sin(a),0,Math.cos(a)]}
 const KO=[[-2560,2048],[-2560,-2048],[-3840,256],[-3840,-256],[-4608,0]];
 function place(c,x,z,a){Object.assign(c,{p:[x,HR,z],v:[0,0,0],w:[0,0,0],gnd:true,lock:0,jumped:false,dbl:false,flip:0,air:0,jt:9,on:false,sup:false,demo:0,yr:0,turt:0,pj:true});c.ai={};face(c,a)}
@@ -92,7 +93,7 @@ function stepCar(c,I,dt){
   if(c.gnd&&!was&&dot(c.v,s.n)>120)c.gnd=false;
   if(c.gnd){c.flip=0;c.jumped=c.dbl=false;c.air=0;c.turt=0}else c.air+=dt;
   const boosting=!!I.b&&c.boost>0;c.on=boosting;
-  if(boosting&&!c.inf)c.boost=Math.max(0,c.boost-33.3*dt);
+  if(boosting&&!c.inf)c.boost=Math.max(0,c.boost-33.3*c.k.t*dt);
   if(c.gnd){
     const n=s.n,sp0=len(c.v);
     c.u=norm(lerp3(c.u,n,Math.min(1,dt*22)));c.r=norm(cross(c.f,c.u));c.f=cross(c.u,c.r);
@@ -102,11 +103,11 @@ function stepCar(c,I,dt){
     let vf=dot(c.v,c.f),a=0;const th=boosting?1:I.th;
     if(Math.abs(th)<.05)a=-Math.sign(vf)*Math.min(525,Math.abs(vf)/dt);
     else if(vf*th<0&&Math.abs(vf)>20)a=3500*th;
-    else{const q=Math.abs(vf);a=th*(q<1400?1600-1.0286*q:q<1410?(1410-q)*16:0)}
-    if(boosting)a+=991.7;
-    if(!boosting&&vf>1410&&th>0)a=-60;
+    else{const q=Math.abs(vf)/c.k.v;a=th*c.k.a*(q<1400?1600-1.0286*q:q<1410?(1410-q)*16:0)}
+    if(boosting)a+=991.7*c.k.a;
+    if(!boosting&&vf>1410*c.k.v&&th>0)a=-60;
     c.v=mad(c.v,c.f,a*dt);vf+=a*dt;
-    const yr=I.st*curv(Math.abs(vf))*vf*(I.dr?1.75:1);c.yr+=(yr-c.yr)*Math.min(1,dt*16);
+    const yr=I.st*curv(Math.abs(vf))*vf*(I.dr?1.75:1)*c.k.m;c.yr+=(yr-c.yr)*Math.min(1,dt*16);
     const an=-c.yr*dt;c.f=rot(c.f,c.u,an);c.r=cross(c.f,c.u);c.v=rot(c.v,c.u,an*(I.dr?.35:1));
     const vl=dot(c.v,c.r);c.v=mad(c.v,c.r,-vl*Math.min(1,dt*(I.dr?1.1:9)));
     c.w=mul(c.u,-c.yr);c.wr+=vf*dt/15;
@@ -114,7 +115,7 @@ function stepCar(c,I,dt){
   }else{
     c.v[1]-=LV.g*dt;c.jt+=dt;
     if(c.jumped&&I.j&&c.jt<.2)c.v=mad(c.v,c.u,1458*dt);
-    if(boosting)c.v=mad(c.v,c.f,1058*dt);
+    if(boosting)c.v=mad(c.v,c.f,1058*c.k.a*dt);
     if(I.th)c.v=mad(c.v,c.f,66.7*I.th*dt);
     if(press&&c.turt>.15){c.v[1]+=280;c.w=mul(c.f,(dot(c.r,UP)>0?-1:1)*5.2);c.turt=0;c.lock=.1;HK.fx(c,'j')}
     else if(press&&!c.dbl&&(!c.jumped||c.air<1.45)){
@@ -140,8 +141,8 @@ function stepCar(c,I,dt){
     }
     const W=len(c.w);if(W>1e-4)spin(c,mul(c.w,1/W),W*dt);
   }
-  const sp=len(c.v);if(sp>2300)c.v=mul(c.v,2300/sp);
-  c.sup=c.sup?sp>2100:sp>=2200;
+  const sp=len(c.v),vm=2300*c.k.v;if(sp>vm)c.v=mul(c.v,vm/sp);
+  c.sup=c.sup?sp>2100*c.k.v:sp>=2200*c.k.v;
   c.p=mad(c.p,c.v,dt);
   if(!c.gnd)bodyHit(c);
   goalSides(c);ortho(c);
@@ -183,7 +184,7 @@ function hitBall(c){
     c.hc=.12;const rv=Math.min(4600,len(rel));
     let g=[d[0],d[1]*.35,d[2]];g=norm(mad(g,c.f,-.35*dot(g,c.f)));
     const k=rv<500?.65:rv<2300?.65-(rv-500)/1800*.1:.55-(rv-2300)/2300*.25;
-    const sup=c.pwt>0;ball.v=mad(ball.v,g,rv*k*(sup?1.6:1));c.pwt=0;
+    const sup=c.pwt>0;ball.v=mad(ball.v,g,rv*k*(sup?1.6:1)*c.k.f);c.pwt=0;
     const own=threat===c.t,h={c,t:now};if(touch.length&&touch[touch.length-1].c===c)touch.pop();touch.push(h);if(touch.length>6)touch.shift();
     if(!clk)clk=1;
     predict();

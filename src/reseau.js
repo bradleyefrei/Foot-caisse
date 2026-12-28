@@ -12,7 +12,8 @@ function salon(code){   // ouvre le salon et renvoie de quoi parler à l'autre j
   });
 }
 function netStop(){if(netW){const w=netW;netW=null;w.onclose=w.onmessage=null;w.close()}if(net.room&&!net.live){net.room.leave();net.room=null}netE=''}
-function startNet(){net.live=true;net.role=net.host?'h':'g';net.sm=S.mode;S.mode=0;net.f=0;net.seq=0;net.lastSeq=-1;net.target=null;net.rin=NOIN;net.osk=0;netE='';net.vu=performance.now();homeOpen=false;hm.style.display='none';menuOpen=false;$('menu').style.display='none';started=true;paused=false;pz.style.display='none';newGame();em('tenue',{s:S.sk[0]})}
+function startNet(){net.live=true;net.role=net.host?'h':'g';net.sm=S.mode;S.mode=0;net.f=0;net.seq=0;net.lastSeq=-1;net.target=null;net.rin=NOIN;net.osk=0;net.okt=null;netE='';net.vu=performance.now();homeOpen=false;hm.style.display='none';menuOpen=false;$('menu').style.display='none';started=true;paused=false;pz.style.display='none';newGame();tenueEnv()}
+const tenueEnv=()=>{if(net.live)em('tenue',{s:S.sk[0],k:S.kt[0]})};   // au début, puis à chaque changement de voiture
 function quitNet(){const was=net.live;net.live=false;net.role=null;netStop();if(net.room){net.room.leave();net.room=null}if(was)S.mode=net.sm;toHome()}
 const netErr=e=>{netE='';nmsg(e&&e.message==='plein'?Z('Ce salon est déjà complet.','This room is already full.'):Z('Connexion impossible. Réessaie dans un moment.','Could not connect. Try again in a moment.'));if(menuOpen&&tab===2)menu()};
 async function netJoin(code,cree){
@@ -20,7 +21,7 @@ async function netJoin(code,cree){
   try{
     const rm=await salon(code);if(jeton!==netJoin.j||netE!=='attente')return rm.leave();net.room=rm;net.host=rm.hote;net.live=false;let dern=0;
     rm.on('st',d=>{if(net.role==='g'){net.vu=performance.now();gApply(d)}});rm.on('inp',d=>{if(net.role==='h'){net.vu=performance.now();net.rin=inpIn(d)}});
-    rm.on('tenue',d=>{net.osk=intIn(d&&d.s,0,10,0);if(net.live)look()});
+    rm.on('tenue',d=>{net.osk=intIn(d&&d.s,0,10,0);net.okt=ktIn(d&&d.k);if(net.live)look()});
     rm.on('reaction',d=>{const t=performance.now();if(t-dern<350||!d||!VALID_REACTIONS.includes(d.emoji))return;dern=t;const o=cars[1-me()];if(o){o.emo=d.emoji;o.emT=120}});
     rm.onPeers(ferme=>{if(net.room!==rm)return;if(rm.peers()&&!net.live)startNet();else if(!rm.peers()&&net.live){const f=state==='end';quitNet();showReactionToast(f?Z('Match terminé, l’autre joueur est parti','Match over, the other player left'):Z('Connexion perdue avec l’autre joueur','Connection to the other player lost'))}else if(ferme){net.room=null;netErr()}});
     if(rm.peers())startNet();else if(cree)nmsg(Z('Donne ce code à ton ami : ','Give this code to your friend: ')+code);else nmsg(Z('Personne dans ce salon pour le moment. Vérifie le code ; le match partira dès que ton ami arrive.','Nobody in this room yet. Check the code; the match starts as soon as your friend arrives.'));

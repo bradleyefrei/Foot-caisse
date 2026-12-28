@@ -1,14 +1,14 @@
 // ===== Compte par code et sauvegarde en ligne (facultatif) : un code secret, sans e-mail ni mot de passe =====
 const CPT={on:false,v:0,p:''};try{const d=JSON.parse(localStorage.getItem('fc_compte'));if(d&&typeof d==='object'){CPT.on=d.on===true;CPT.v=intIn(d.v,0,1e9,0);CPT.p=typeof d.p==='string'?d.p.slice(0,40):''}}catch(e){}
 const lie=()=>SRV.enligne&&CPT.on&&!!PRM.code,cptSv=()=>{try{localStorage.setItem('fc_compte',JSON.stringify(CPT));localStorage.setItem('fc_premium',JSON.stringify(PRM))}catch(e){}};
-const mesDonnees=()=>({x:xpTotal,q:readStats(),e:ECO,s:{sk:S.sk,cl:S.cl,tr:S.tr,ex:S.ex,bl:S.bl,hn:S.hn}});
+const mesDonnees=()=>({x:xpTotal,q:readStats(),e:ECO,s:{sk:S.sk,cl:S.cl,tr:S.tr,ex:S.ex,bl:S.bl,hn:S.hn,kt:S.kt[0]}});
 // Fusion sans perte : on garde le meilleur des deux appareils.
 function fusion(d,tenue){
   if(!d||typeof d!=='object')return;const a=ECO,b=litEco(d.e||{}),M=Math.max,ml=(x,y)=>x.map((v,i)=>M(v||0,y[i]||0)),per=(x,y,k,v)=>!x?y:!y?x:x[k]===y[k]?Object.assign({},x,{[v]:M(x[v],y[v])}):x[k]>y[k]?x:y;
-  ECO=Object.assign({},a,{c:M(a.c,b.c),buy:[...new Set([...a.buy,...b.buy])],st:ml(a.st,b.st),dr:ml(a.dr,b.dr),cup:M(a.cup,b.cup),best:M(a.best,b.best),tn:a.tn||b.tn,wk:per(a.wk,b.wk,'s','b'),ss:per(a.ss,b.ss,'n','p'),day:a.day&&b.day&&a.day.d===b.day.d?{d:a.day.d,p:ml(a.day.p,b.day.p)}:a.day||b.day});
+  ECO=Object.assign({},a,{c:M(a.c,b.c),buy:[...new Set([...a.buy,...b.buy])],st:ml(a.st,b.st),dr:ml(a.dr,b.dr),cup:M(a.cup,b.cup),up:ml(a.up,b.up),best:M(a.best,b.best),tn:a.tn||b.tn,wk:per(a.wk,b.wk,'s','b'),ss:per(a.ss,b.ss,'n','p'),day:a.day&&b.day&&a.day.d===b.day.d?{d:a.day.d,p:ml(a.day.p,b.day.p)}:a.day||b.day});
   xpTotal=M(xpTotal,intIn(d.x,0,1e9,0));const q=readStats(),r=d.q||{};for(const k in q)q[k]=M(+q[k]||0,intIn(r[k],0,1e9,0));
   try{localStorage.setItem('fc_xp',String(xpTotal));localStorage.setItem('fc_stats',JSON.stringify(q));localStorage.setItem('fc_eco',JSON.stringify(ECO))}catch(e){}
-  if(tenue&&d.s){const s=d.s,n=(v,m,z)=>intIn(v,0,m,z);S.sk[0]=n(s.sk&&s.sk[0],10,0);S.cl[0]=n(s.cl&&s.cl[0],PAL.length-1,0);S.tr=n(s.tr,TRL.length-1,0);S.ex=n(s.ex,6,0);S.bl=n(s.bl,BSK.length-1,0);S.hn=n(s.hn,4,0)}
+  if(tenue&&d.s){const s=d.s,n=(v,m,z)=>intIn(v,0,m,z);S.sk[0]=n(s.sk&&s.sk[0],10,0);S.cl[0]=n(s.cl&&s.cl[0],PAL.length-1,0);S.tr=n(s.tr,TRL.length-1,0);S.ex=n(s.ex,6,0);S.bl=n(s.bl,BSK.length-1,0);S.hn=n(s.hn,4,0);if(s.kt)S.kt[0]=ktIn(s.kt)}
   checkOwn();sv();refreshXP();refreshStats();if(lob()){look();pvK=''}if(homeOpen)home();else if(menuOpen)menu();
 }
 let cpT=0,cpB=false,cpL='';

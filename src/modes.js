@@ -11,8 +11,8 @@ const MIC=['⏱️','🥅','🎯','🗺️','🏆','🧨','⏳','🏹','🧪','�
 // ----- sauvegarde : pièces, achats, étoiles -----
 let ECO;
 function litEco(d){
-  const ECO={c:0,buy:[],st:[],dr:[],cup:0,tn:null,best:0,day:null,wk:null,ss:null};if(!d||typeof d!=='object')return ECO;const st=(a,n)=>Array.from({length:n},(_,i)=>intIn(Array.isArray(a)?a[i]:0,0,3,0));
-  ECO.c=intIn(d.c,0,9999999,0);ECO.buy=Array.isArray(d.buy)?d.buy.filter(x=>typeof x==='string').slice(0,200):[];ECO.st=st(d.st,30);ECO.dr=st(d.dr,6);ECO.cup=intIn(d.cup,0,3,0);ECO.best=intIn(d.best,0,999,0);
+  const ECO={c:0,buy:[],st:[],dr:[],cup:0,tn:null,best:0,day:null,wk:null,ss:null,up:[0,0,0,0,0]};if(!d||typeof d!=='object')return ECO;const st=(a,n)=>Array.from({length:n},(_,i)=>intIn(Array.isArray(a)?a[i]:0,0,3,0));
+  ECO.c=intIn(d.c,0,9999999,0);ECO.buy=Array.isArray(d.buy)?d.buy.filter(x=>typeof x==='string').slice(0,600):[];ECO.st=st(d.st,30);ECO.dr=st(d.dr,6);ECO.cup=intIn(d.cup,0,3,0);ECO.best=intIn(d.best,0,999,0);ECO.up=ECO.up.map((_,i)=>intIn(Array.isArray(d.up)?d.up[i]:0,0,5,0));
   const t=d.tn;if(t&&Array.isArray(t.br)&&t.br.length===8&&[...t.br].sort().join()==='0,1,2,3,4,5,6,7'&&t.br[0]===0&&Array.isArray(t.w)&&t.w.length<=3&&t.w.every((w,i)=>Array.isArray(w)&&w.length===(4>>i)&&w.every(x=>intIn(x,0,7,-1)>=0)))ECO.tn={cup:intIn(t.cup,0,2,0),br:t.br,w:t.w,end:t.end===1?1:t.end===-1?-1:0};
   if(d.day&&typeof d.day.d==='string'&&Array.isArray(d.day.p))ECO.day={d:d.day.d,p:[0,1,2].map(i=>intIn(d.day.p[i],0,9999,0))};
   if(d.wk)ECO.wk={s:intIn(d.wk.s,0,1e5,0),b:intIn(d.wk.b,0,4000,0)};if(d.ss)ECO.ss={n:intIn(d.ss.n,0,1e5,0),p:intIn(d.ss.p,0,99999,0)};return ECO}
@@ -109,7 +109,7 @@ HK.tick=dt=>{
     c.up=!!c.use;
     if(c.mg>0){c.mg-=dt;const d=sub(add(c.p,mad([0,60,0],c.f,170)),ball.p),l=len(d);if(!ball.dead&&l<3200)ball.v=add(mul(ball.v,1-1.4*dt),mul(norm(d),2600*dt))}
     if(c.rk>0){c.rk-=dt;c.boost=100}
-    if(c.gp>0){c.gp-=dt;const d=sub(ball.p,c.p);if(len(d)<260)c.gp=0;else c.v=add(c.v,mul(norm(d),4200*dt));const s=len(c.v);if(s>2300)c.v=mul(c.v,2300/s)}
+    if(c.gp>0){c.gp-=dt;const d=sub(ball.p,c.p);if(len(d)<260)c.gp=0;else c.v=add(c.v,mul(norm(d),4200*dt));const s=len(c.v),m=2300*c.k.v;if(s>m)c.v=mul(c.v,m/s)}
   });
 };
 

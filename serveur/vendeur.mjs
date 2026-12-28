@@ -16,4 +16,6 @@ export const PACKS = {
   inferno: { prix: 299, fr: 'Pack Inferno', en: 'Inferno pack' },
   cosmos: { prix: 299, fr: 'Pack Cosmos', en: 'Cosmos pack' },
   royal: { prix: 499, fr: 'Pack Royal', en: 'Royal pack' },
+  carrosserie: { prix: 299, fr: 'Pack Carrosserie', en: 'Bodywork pack' },
+  performance: { prix: 399, fr: 'Pack Performance', en: 'Performance pack' },
 };

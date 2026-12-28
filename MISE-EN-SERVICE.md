@@ -84,7 +84,8 @@ N'écris jamais « Rocket League » dans le titre, la description, les mots-clé
 - **Un joueur a perdu son code** : retrouve son paiement dans Stripe avec son reçu, copie le numéro de session (`cs_live_…`) et envoie-lui `https://TON-ADRESSE/?achat=cs_live_…`.
 - **Fermer la vente** : remets `ventes: false`. Les packs déjà achetés continuent de marcher.
 - **Classements** : les scores viennent du navigateur des joueurs. Le serveur vérifie la durée et les valeurs possibles, mais un tricheur doué peut passer. N'offre donc jamais de lot de valeur aux premiers.
-- **Limite connue** : les packs sont décoratifs et affichés par le navigateur. Un bricoleur peut les faire apparaître chez lui sans payer. Cela ne lui donne ni avantage en match ni vrai code d'achat.
+- **Limite connue** : les packs sont affichés par le navigateur. Un bricoleur peut les faire apparaître chez lui sans payer. Cela ne lui donne ni avantage en ligne ni vrai code d'achat.
+- **Performances** : le Pack Performance et les améliorations en pièces ne comptent que contre l'ordinateur et à deux sur le même écran. En ligne et dans le défi de la semaine, toutes les voitures sont identiques. Garde cette règle : elle est annoncée dans les conditions de vente.
 
 ## Pour essayer sur cet ordinateur
 

@@ -11,7 +11,7 @@ function home(){
   const lv=xpLv(),p=xpTotal%XP_PER_LEVEL/XP_PER_LEVEL,q=readStats(),pd=pads()[0],btn=(h,ic,t,s)=>`<button data-h='${h}'><i>${ic}</i><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span></button>`;
   hm.innerHTML=`<div class='hl'><div class='lg'>FOOT<em>CAISSE</em></div>
    <button class='p' data-h='p'><i>▶</i><span><b>${T('play')}</b><small>${T('m'+S.mode)} · ${recap()}</small></span></button>
-   ${btn('0','🎮',T('tg'),Z('10 façons de jouer','10 ways to play'))}${btn('5','🗺️',T('m3'),progress(3))}${btn('10','🏅',T('m9'),Z(defi().n,defi().en))}${ONL()?btn('2','🌐',T('on'),Z('Un ami ou un inconnu','A friend or a stranger')):''}${btn('8','🛒',T('shop'),coin(ECO.c))}${btn('4','🚗',T('gar'),Z('Voiture, couleur, effets','Car, colour, effects'))}${btn('9','⚙️',T('set'),Z('Commandes, son, tutoriel','Controls, sound, tutorial'))}</div>
+   ${btn('0','🎮',T('tg'),Z('10 façons de jouer','10 ways to play'))}${btn('5','🗺️',T('m3'),progress(3))}${btn('10','🏅',T('m9'),Z(defi().n,defi().en))}${ONL()?btn('2','🌐',T('on'),Z('Un ami ou un inconnu','A friend or a stranger')):''}${btn('8','🛒',T('shop'),coin(ECO.c))}${btn('4','🚗',T('gar'),Z('Voiture, couleur, effets','Car, colour, effects'))}${btn('12','🔧',Z('Atelier','Workshop'),Z('Carrosserie, forme, vitesse','Bodywork, shape, speed'))}${btn('9','⚙️',T('set'),Z('Commandes, son, tutoriel','Controls, sound, tutorial'))}</div>
   <div class='hr'><div class='pn pf'><div class='rg' style='--p:${p*360}deg'><b>${lv}</b></div><div><b>${esc(S.nm[0]||T('p1'))}</b><small>${xpTotal%XP_PER_LEVEL} / ${XP_PER_LEVEL} XP</small>${coin(ECO.c)}</div></div>
    <div class='pn'><h4>${Z('Missions du jour','Daily missions')}</h4>${today().map(q=>`<div class='mi ${q.v>=q.m[1]?'ok':''}'><i>${q.m[5]}</i><span>${Z(q.m[3],q.m[4])}<u><s style='width:${q.v/q.m[1]*100}%'></s></u></span>${q.v>=q.m[1]?'<b>✓</b>':coin(q.m[2])}</div>`).join('')}</div>
    <div class='pn sm'><span><b>${q.wins}</b>${Z('victoires','wins')}</span><span><b>${q.goalsFor}</b>${Z('buts','goals')}</span><span><b>${stars()}</b>${Z('étoiles','stars')}</span></div>
@@ -53,7 +53,7 @@ function pCup(){
   ${sec(Z('Coupes','Cups'),`<div class='mds'>${CUP.map((c,i)=>`<button class='cd' data-tn='${i}' ${i>ECO.cup?'disabled':''}><i>${c[2]}</i><b>${Z(c[0],c[1])}</b><small>${i>ECO.cup?'🔒 '+Z('Gagne la coupe précédente','Win the previous cup'):arm==='tn'+i?Z('Appuie encore : le tournoi en cours sera perdu','Press again: the current tournament will be lost'):Z('3 matchs à élimination','3 knockout matches')}</small>${coin(c[4])}</button>`).join('')}</div>`)}`;
 }
 const pDrill=()=>`<h2 class='tt'>${T('m7')}</h2><div class='mds'>${DRL.map((d,i)=>`<button class='cd' data-dr='${i}'><i>${d.e}</i><b>${Z(...d.n)}</b><small>${d.sv?Z('Protège ton but 5 fois','Protect your goal 5 times'):Z('5 essais pour marquer','5 tries to score')}</small>${stx(ECO.dr[i]||0)}</button>`).join('')}</div><p>${Z('3 réussites = ★, 4 = ★★, 5 = ★★★. Chaque nouvelle étoile rapporte 30 pièces.','3 successes = ★, 4 = ★★, 5 = ★★★. Each new star earns 30 coins.')}</p>`;
-const swatch=(k,i)=>k==='c'?`<i style='background:${PAL[i]}'></i>`:k==='t'?`<i class='tr' style='background:${i===2?'linear-gradient(90deg,#f44,#fd4,#4f6,#4cf,#c5f)':i===7?'linear-gradient(90deg,#ff7a1e,#7fe3ff)':TRP[i]?`linear-gradient(90deg,${TRP[i].join()})`:`linear-gradient(90deg,transparent,${TRL[i]})`}'></i>`:k==='s'?carSvg(i):k==='b'?`<i class='bl' style='background:radial-gradient(circle at 35% 30%,#fff,${['#c4d2e0','#ff9a4d','#2fd8f0','#ffc93a','#c34dff','#d63a08','#3f5cff','#a8ecff','#cfe6f5','#f58ab8','#ff4f62','#ff8a1e'][i]} 60%,#0006)'></i>`:`<i class='mo'>${k==='e'?['💥','🎊','🎆','⭕','🌪️','💗','👑'][i]:['📯','🎺','🚚','👾','👑'][i]}</i>`;
+const swatch=(k,i)=>ATK[k]||k==='z'||k==='v'?atSw(k,i):k==='c'?`<i style='background:${PAL[i]}'></i>`:k==='t'?`<i class='tr' style='background:${i===2?'linear-gradient(90deg,#f44,#fd4,#4f6,#4cf,#c5f)':i===7?'linear-gradient(90deg,#ff7a1e,#7fe3ff)':TRP[i]?`linear-gradient(90deg,${TRP[i].join()})`:`linear-gradient(90deg,transparent,${TRL[i]})`}'></i>`:k==='s'?carSvg(i):k==='b'?`<i class='bl' style='background:radial-gradient(circle at 35% 30%,#fff,${['#c4d2e0','#ff9a4d','#2fd8f0','#ffc93a','#c34dff','#d63a08','#3f5cff','#a8ecff','#cfe6f5','#f58ab8','#ff4f62','#ff8a1e'][i]} 60%,#0006)'></i>`:`<i class='mo'>${k==='e'?['💥','🎊','🎆','⭕','🌪️','💗','👑'][i]:['📯','🎺','🚚','👾','👑'][i]}</i>`;
 function carSvg(i){const B=BODY[i],p=a=>a.map((q,j)=>(j?'L':'M')+q[0]+' '+(58-q[1])).join('')+'Z',c=PAL[S.cl[0]];return `<svg viewBox='-74 0 148 82'><path d='${p(B.c)}' fill='#7fd0ff'/><path d='${p(B.b)}' fill='${c}' stroke='#0006' stroke-width='2'/>${[-36,34].map((x,j)=>`<circle cx='${x}' cy='${72-B.w[j]*.7}' r='${B.w[j]*.85}' fill='#0b1018'/><circle cx='${x}' cy='${72-B.w[j]*.7}' r='${B.w[j]*.42}' fill='#cfd8e2'/>`).join('')}</svg>`}
 const allOf=k=>({s:[0,1,2,3],c:[0,1,2,3,4,5,6],t:[0],e:[0],b:[0],h:[0]})[k].concat(RWD.filter(r=>r[1]===k).map(r=>r[2]),SHOP.filter(q=>q.k===k).map(q=>q.i),SAIS.flatMap(s=>s.i).filter(q=>q.k===k&&(own(q.k,q.i)||saison().i.includes(q))).map(q=>q.i),Object.keys(PACK).filter(p=>PRM.packs.includes(p)||CATL&&CATL.packs[p]).flatMap(p=>PACK[p].i.filter(x=>x[0]===k).map(x=>x[1])));
 const itName=(k,i)=>{const z=inPack(k,i);if(z)return Z(z.x[2],z.x[3]);const y=inSais(k,i);if(y)return Z(...y.n);const q=inShop(k,i),r=RWD.find(r=>r[1]===k&&r[2]===i);return q?Z(...q.n):r?rwName(r):k==='s'?T('s'+i):k==='c'?PAL_NAMES[S.lang][i]:T('rwc')};
@@ -74,12 +74,13 @@ function pSet(){
    ${sec('Caméra',rg('cd',180,450,S.cd,T('cd'))+rg('fv',80,115,S.fv,T('fv'))+ck('cm',S.bc[0],T('cam'))+ck('rp',S.rep,T('rep'))+ck('hd',S.hd,T('hd'))).replace('Caméra',Z('Caméra et image','Camera and picture'))}
    ${sec(Z('Statistiques','Statistics'),`<p>${esc($('statsText')?$('statsText').textContent:'')}</p><button data-do='rs'>${arm==='rs'?Z('Appuie encore pour confirmer','Press again to confirm'):Z('Remettre les matchs à zéro','Reset match record')}</button>`)}</div>`;
 }
-const MT=()=>[[0,'🎮',T('tg')],[5,'🗺️',T('m3')],[10,'🏅',Z('Saison','Season')],[8,'🛒',T('shop')],[4,'🚗',T('gar')],[9,'⚙️',T('set')]],grp=t=>[6,7].includes(t)?0:[1,2,3,11].includes(t)?9:t;
+const MT=()=>[[0,'🎮',T('tg')],[5,'🗺️',T('m3')],[10,'🏅',Z('Saison','Season')],[8,'🛒',T('shop')],[4,'🚗',T('gar')],[12,'🔧',Z('Atelier','Workshop')],[9,'⚙️',T('set')]],grp=t=>[6,7].includes(t)?0:[1,2,3,11].includes(t)?9:t;
 function menu(){
   const m=$('menu'),a=document.activeElement,k=a&&m.contains(a)?JSON.stringify(a.dataset)+a.id:null,y=m.scrollTop;
-  m.className='side'+([4,8].includes(tab)?'':' full');
-  m.innerHTML=`<nav><button data-do='x' aria-label='${T('back')}'>←</button>${MT().map(([v,i,t])=>`<button data-t='${v}' class='tb ${grp(tab)===v?'on':''}'><i>${i}</i> ${t}</button>`).join('')}<span class='sp'></span>${coin(ECO.c)}</nav><div class='pg'>${tab===5?pCareer():tab===6?pCup():tab===7?pDrill():tab===10?pSaison():tab===8?pShop():tab===4?pGarage():tab===0?pModes():pSet()}</div>`;
-  m.scrollTop=y;if(k){const b=[...m.querySelectorAll('button,select,input')].find(x=>JSON.stringify(x.dataset)+x.id===k);if(b)b.focus({preventScroll:true})}
+  m.className='side'+([4,8,12].includes(tab)?'':' full');
+  m.innerHTML=`<nav><button data-do='x' aria-label='${T('back')}'>←</button>${MT().map(([v,i,t])=>`<button data-t='${v}' class='tb ${grp(tab)===v?'on':''}'><i>${i}</i> ${t}</button>`).join('')}<span class='sp'></span>${coin(ECO.c)}</nav><div class='pg'>${tab===5?pCareer():tab===6?pCup():tab===7?pDrill():tab===10?pSaison():tab===8?pShop():tab===4?pGarage():tab===12?pAtelier():tab===0?pModes():pSet()}</div>`;
+  m.scrollTop=y;m.querySelectorAll('nav .on,.cat .on,.vc .on').forEach(b=>{const p=b.parentNode,r=b.getBoundingClientRect(),q=p.getBoundingClientRect();if(p.scrollWidth>p.clientWidth)p.scrollLeft+=r.left+r.width/2-q.left-q.width/2});   // le choix actif reste visible sur petit écran
+  if(k){const b=[...m.querySelectorAll('button,select,input')].find(x=>JSON.stringify(x.dataset)+x.id===k);if(b)b.focus({preventScroll:true})}
 }
 function lang(){
   $('mb').textContent='☰ '+T('menu');home();tcLang();pzr();$('info').innerHTML=`<span id='st'></span><span id='statsText'></span>`;refreshStats();refreshXP();if(menuOpen&&!homeOpen)menu();
@@ -102,7 +103,7 @@ eb.onclick=e=>{const b=e.target.closest('button');if(!b||performance.now()-ebT<8
 // ----- garage 3D derrière les menus -----
 const LC={x:0};
 function lobbyCam(t,dt,W,H,asp){
-  const sd=!homeOpen&&[4,8].includes(tab)&&W>760,a=.75+Math.sin(t*.13)*.55,d=homeOpen?390:350;LC.x+=((sd?.3:0)-LC.x)*Math.min(1,dt*6);
+  const sd=!homeOpen&&[4,8,12].includes(tab)&&W>760,a=.75+Math.sin(t*.13)*.55,d=homeOpen?390:350;LC.x+=((sd?.3:0)-LC.x)*Math.min(1,dt*6);
   cam.up.set(0,1,0);cam.position.set(Math.cos(a)*d,95+Math.sin(t*.2)*12,Math.sin(a)*d);cam.lookAt(0,homeOpen?38:30,homeOpen?-10:-50);cam.setViewOffset(W,H,LC.x*W,0,W,H);lens(66,asp);
   const pd=hm.querySelector('.pdn');if(homeOpen&&pd){const x=pads()[0]?'🎮 '+Z('Manette prête','Controller ready'):Z('Branche une manette et appuie sur un bouton','Plug in a controller and press a button');if(pd.textContent!==x)pd.textContent=x}
   if(cars[0])cars[0].on=sd&&(t%3<1.6);
@@ -111,19 +112,20 @@ let bk=-1;function skinTick(){
   if(!R3D)return;const m=ballM.material,i=S.bl,q=BSK[i];if(!q){if(bk>0){m.color.set([0xffffff,0xffb06a,0xff9aa2,0xffe08a,0xffa0b4][S.th]);m.emissive.set(0x1a2a3a);m.metalness=.05;m.roughness=.35}bk=0;return}
   if(i===4){const h=performance.now()/2600%1;m.color.setHSL(h,.75,.68);m.emissive.setHSL((h+.5)%1,.9,.24)}else{m.color.set(q[0]);m.emissive.set(q[1])}m.metalness=q[2];m.roughness=q[3];bk=i;
 }
-function showCar(sk,cl){if(!R3D||!carM[0]||!lob())return;const m=carM[0];scene.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});carM[0]=buildCar(PAL[cl],sk);scene.add(carM[0])}
+function showCar(sk,cl,kt){if(!R3D||!carM[0]||!lob())return;const m=carM[0];scene.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});carM[0]=buildCar(PAL[cl],sk,kt||S.kt[ply]);scene.add(carM[0])}
 let pvK='';function preview(b){   // l'objet visé s'essaie tout de suite sur la voiture
-  const v=b&&(b.dataset.buy?[b.dataset.buy[0],+b.dataset.buy.slice(1)]:b.dataset.rw||b.dataset.pv?(b.dataset.rw||b.dataset.pv).split(',').map((x,i)=>i?+x:x):null),sk=v&&v[0]==='s'?v[1]:S.sk[ply],cl=v&&v[0]==='c'?v[1]:S.cl[ply],k=sk+','+cl+','+S.sk+S.cl;if(k!==pvK){pvK=k;showCar(sk,cl)}
+  const v=b&&(b.dataset.buy?[b.dataset.buy[0],+b.dataset.buy.slice(1)]:b.dataset.rw||b.dataset.pv||b.dataset.at?(b.dataset.rw||b.dataset.pv||b.dataset.at).split(',').map((x,i)=>i?+x:x):null),sk=v&&v[0]==='s'?v[1]:S.sk[ply],cl=v&&v[0]==='c'?v[1]:S.cl[ply],kt=Object.assign({},S.kt[ply]);if(v&&ATK[v[0]])kt[v[0]]=v[1];if(v&&v[0]==='z'&&!own('z',1))Object.assign(kt,{l:7,w:6,h:-7,r:8});const k=sk+','+cl+','+S.sk+S.cl+JSON.stringify(kt);if(k!==pvK){pvK=k;showCar(sk,cl,kt)}
 }
-$('menu').addEventListener('mouseover',e=>{if([4,8].includes(tab))preview(e.target.closest('button'))});$('menu').addEventListener('focusin',e=>{if([4,8].includes(tab))preview(e.target.closest('button'))});
+$('menu').addEventListener('mouseover',e=>{if([4,8,12].includes(tab))preview(e.target.closest('button'))});$('menu').addEventListener('focusin',e=>{if([4,8,12].includes(tab))preview(e.target.closest('button'))});
 
 function equip(k,i){
+  if(k==='z'||k==='v')return;if(ATK[k]){S.kt[ply][k]=i;sv();look();pvK='';tenueEnv();return}
   if(k==='s')S.sk[ply]=i;else if(k==='c')S.cl[ply]=i;else if(k==='t')S.tr=i;else if(k==='e')S.ex=i;else if(k==='b')S.bl=i;else S.hn=i;sv();
-  if(k==='s'||k==='c'){look();pvK=''}if(k==='h')HORN[i].forEach((f,j)=>setTimeout(()=>tone(f,.28,'square',.18,sg),j*150));if(k==='e'&&lob()&&R3D){burst3(0,[-250,120,-150]);shake=0}
+  if(k==='s'||k==='c'){look();pvK='';tenueEnv()}if(k==='h')HORN[i].forEach((f,j)=>setTimeout(()=>tone(f,.28,'square',.18,sg),j*150));if(k==='e'&&lob()&&R3D){burst3(0,[-250,120,-150]);shake=0}
 }
 
 // ----- navigation manette et flèches -----
-const root=()=>Manette.ouvert?null:pz.style.display==='flex'?pz:homeOpen?hm:menuOpen?$('menu'):eb.style.display==='flex'?eb:null;
+const root=()=>Manette.ouvert?null:bvOn()?bv:pz.style.display==='flex'?pz:homeOpen?hm:menuOpen?$('menu'):eb.style.display==='flex'?eb:null;
 const vis=r=>[...r.querySelectorAll('button,select,input')].filter(b=>!b.disabled&&b.offsetParent);
 function focusFirst(){const r=root();if(!r)return;const l=vis(r),b=l.find(x=>x.classList.contains('nx'))||l.find(x=>x.classList.contains('p'))||l.find(x=>x.classList.contains('on')&&!x.classList.contains('tb'))||l.find(x=>!x.closest('nav'))||l[0];if(b)b.focus({preventScroll:r===hm})}
 function move(dx,dy){
@@ -135,7 +137,7 @@ function move(dx,dy){
     const ov=dx?Math.max(0,q.top-Y,Y-q.bottom):Math.max(0,q.left-X,X-q.right),ce=dx?Math.abs(q.top+q.height/2-Y):Math.abs(q.left+q.width/2-X),s=al+ov*2.5+ce*.15;if(s<best){best=s;b=e}}
   if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
 }
-function back(){const r=root();if(r===pz)togglePause(false);else if(r===$('menu'))closeMenu();else if(r===eb)toHome()}
+function back(){const r=root();if(r===bv)bvClose();else if(r===pz)togglePause(false);else if(r===$('menu'))closeMenu();else if(r===eb)toHome()}
 let nv={},nvT=0,nvR=null,nvD='';
 setInterval(()=>{
   const p=pads()[0],r=root(),n=performance.now();if(!p||wait){nv={all:1};return}
