@@ -18,7 +18,7 @@ const fxT={};function fx(c,k,v){
   else if(k==='land'){noise(.09,300,Math.min(.4,(v||0)/3000)*m);if(v>500)ru(.3,.1,50)}
   else if(k==='hit'){tone(150,.1,'triangle',.28*far,sg,80);noise(.08,900,.15*far);ru(.4,.3,70)}
   else if(k==='big hit'){tone(130,.2,'triangle',.5*far,sg,50);noise(.14,1100,.35*far);ru(.8,.5,130)}
-  else if(k==='pw'){tone(90,.35,'sawtooth',.35*far,sg,35);noise(.25,1400,.5*far);ru(1,.8,250);if(pl>=0)shake=Math.max(shake,16)}
+  else if(k==='pw'||k==='pw2'){tone(90,.35,'sawtooth',.35*far,sg,35);noise(.25,1400,.5*far);ru(1,.8,250);if(pl>=0)shake=Math.max(shake,16)}
   else if(k==='bounce'){tone(110,.1,'sine',Math.min(.3,v/7000),sg,60)}
   else if(k==='pad'){if(pl>=0)tone(880,.09,'sine',.1,sg,1100)}
   else if(k==='big'){if(pl>=0){tone(520,.16,'sine',.18,sg,1040);tone(1040,.2,'sine',.1,sg,1560)}}

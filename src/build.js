@@ -8,13 +8,9 @@ let head=rep(L(45,156),
  [L(141,144)+'\n',''],
  ['.hudTeam strong{','#menu h2{display:none}#matchHud .hudTeam,#matchHud .hudClock{flex:1 1 0}#home{background:radial-gradient(ellipse at 50% 42%,#0a2038c9,#06101d99 60%,#030711cc)!important}#wrap:fullscreen{width:100vw;max-height:none;height:100vh;border:0;border-radius:0}#reactionBar{left:16px!important;bottom:14px!important;transform:none!important;opacity:.55}#reactionBar:hover{opacity:1}#reactionBar button{width:30px!important;height:29px!important;font-size:16px!important}#c{cursor:default}\n.hudTeam strong{']);
 const base=rep(L(652,658),['S.vol*.4:0','S.vol*.22:0']);
-const strings=rep(L(638,650),[',LV,AC,',',AC,'],[',pw=0,pwc=0;',';']);
-const menuJs=rep(L(737,744),
- ["<button data-t='2' class='tb ${tab===2?'on':''}'><span class='em'>🌐</span> ${T('ol')}</button>","${ONL()?`<button data-t='2' class='tb ${tab===2?'on':''}'><span class='em'>🌐</span> ${T('ol')}</button>`:''}<button data-t='4' class='tb ${tab===4?'on':''}'><span class='em'>🏆</span> ${T('rw')}</button>"],
- ["tab===3?padui():tuto()","tab===3?padui():tab===4?rewardsUI():tuto()"],
- ["</div><label><input id='cm' type='checkbox' ${S.cam?'checked':''}> ${T('cam')}</label>`;","</div><h3>${T('loc')}</h3><div class='g'>${[1,2].map(n=>`<button data-loc='${n}' class='tm ${S.loc===n?'on':''}'><span class='em'>${'🎮'.repeat(n)}</span> ${T('loc'+n)}</button>`).join('')}</div><h3>${T('dur')}</h3><div class='g'>${[2,3,5].map(n=>`<button data-dur='${n}' class='tm ${S.dur===n?'on':''}'>${n} min</button>`).join('')}</div>`;"],
- ["$('menu').insertAdjacentHTML('beforeend',`","$('play').insertAdjacentHTML('beforebegin',`<br><label><input id='cm' type='checkbox' ${S.bc[0]?'checked':''}> ${T('cam')}</label><label><input id='rp' type='checkbox' ${S.rep?'checked':''}> ${T('rep')}</label><label><input id='hd' type='checkbox' ${S.hd?'checked':''}> ${T('hd')}</label><br><label>${T('cd')} <input id='cd' type='range' min='180' max='450' value='${S.cd}'></label><label>${T('fv')} <input id='fv' type='range' min='80' max='115' value='${S.fv}'></label><br>`);\n  $('menu').insertAdjacentHTML('beforeend',`"]);
+const strings=rep(L(638,650),[',LV,AC,',',AC,'],[',pw=0,pwc=0;',';'],['S.mode===2||net.live','R.b===2||net.live']);
 const tuto=rep(L(732,736),
+ ["k(['Entrée'])","k([Z('Entrée','Enter')])"],["k(['Espace'])","k([Z('Espace','Space')])"],["k(['Maj gauche'])","k([Z('Maj gauche','Left Shift')])"],["k(['Maj droite'])","k([Z('Maj droite','Right Shift')])"],
  ["<p>${T('sg')} · <b style='color:#19c3d6'>A / B</b> ${T('tj')} · <b style='color:#ff7a1a'>X / Y / R1</b> ${T('tb')}</p>","<p><b>R2</b> ${T('a_gas')} · <b>L2</b> ${T('a_brake')} · ${T('sg')} · <b style='color:#19c3d6'>A</b> ${T('tj')} · <b style='color:#ff7a1a'>B</b> ${T('tb')} · <b>X</b> ${T('a_drift')} · <b>Y</b> ${T('a_cam')}</p>"],
  ["<p>${T('t2')}</p>${ctl()}","<p>${T('t2')}</p>${ctl()}<p><small>${T('mouse')}</small></p>"],
  ["cx='275' cy='90' r='11' fill='#19c3d6'","cx='275' cy='90' r='11' fill='#ff7a1a'"],["cx='225' cy='90' r='11' fill='#ff7a1a'","cx='225' cy='90' r='11' fill='#9aacc4'"],["cx='250' cy='68' r='11' fill='#ff7a1a'","cx='250' cy='68' r='11' fill='#9aacc4'"],["rx='5' fill='#ff7a1a'","rx='5' fill='#7cff4a'"]);
@@ -23,7 +19,7 @@ const netJs=rep(L(816,834),
  ["if(cars&&cars[1]){cars[1].emo=d.emoji;cars[1].emT=120}","const o=cars[1-me()];if(o){o.emo=d.emoji;o.emT=120}"],
  ["net.target=null;","net.target=null;net.rin=NOIN;"],
  ["serveur.use('room')","(typeof serveur==='undefined'?null:serveur.use('room'))"]);
-const react=rep(L(162,183),["xpTotal+=xp;","const l0=xpLv();xpTotal+=xp;rwUnlock(l0,xpLv());"],["if(cars&&cars[0]){cars[0].emo=emoji;cars[0].emT=120}","const q=cars[me()];if(q){q.emo=emoji;q.emT=120}"],
+const react=rep(L(162,183),["S.mode===2)return;","R.b===2)return;"],["([.5,1,1,1.5][S.lv]||1)","R.xp"],["xpTotal+=xp;","const l0=xpLv();xpTotal+=xp;rwUnlock(l0,xpLv());"],["if(cars&&cars[0]){cars[0].emo=emoji;cars[0].emT=120}","const q=cars[me()];if(q){q.emo=emoji;q.emT=120}"],
  ["if(quick[e.code]&&!e.repeat){","if(quick[e.code]&&started&&!homeOpen&&!menuOpen&&!e.repeat){"]);
 // le jeu en ligne passe par un serveur : on le masque là où il ne peut pas marcher
 const ONL="const ONL=()=>!(typeof serveur==='undefined'&&/(^|\\.)github\\.io$|^localhost$|^127\\.|^$/.test(location.hostname));";
@@ -33,10 +29,9 @@ const pad=rep(L(921,943),
  ["+R(T('a_jump'),bn('jump')","+R(T('a_gas'),bn('gas'),'','')+R(T('a_brake'),bn('brake'),'','')\n  +R(T('a_jump'),bn('jump')"],
  ["+R(T('a_cam'),bn('cam'),'C','C')","+R(T('a_cam'),bn('cam'),'C','L')"],
  ["bn('pause'),K('P / Échap','P / Esc'),K('P / Échap','P / Esc')","bn('pause'),K('P / Échap','P / Esc'),'—'"],["'H','H'","'H','—'"],["'G','G'","'G','—'"],["'R','R'","'R','—'"]);
-const css=rep(L(944,1001),["#pz button,#pb,#mb{transition","#menu #play,#menu #play2{background:linear-gradient(100deg,#ffb34a,#ff781e)!important}#pz button,#pb,#mb{transition"]);
 const hand=rep(L(1002,1034),
  ["S.map=Object.assign({},DM);S.stick='left'","S.map=S.map2=Object.assign({},DM);S.stick='left'"],
- ["if(t.dataset.l!==undefined){S.lv=+t.dataset.l;LV=LVS[S.lv]}","if(t.dataset.l!==undefined){S.lv=+t.dataset.l;LV=LVS[S.lv]}"],
+ ["if(t.dataset.l!==undefined){S.lv=+t.dataset.l;LV=LVS[S.lv]}","if(t.dataset.l!==undefined)S.lv=+t.dataset.l;"],["{menuOpen=false;started=true;mn.style.display='none';newGame();return}","{startFromHome();return}"],["$('mb').onclick=()=>{menuOpen=true;mn.style.display='block';menu()};",""],
  ["$('camToggle').onclick=()=>{S.cam=S.cam?0:1;sv();updateArenaHud()};","$('camToggle').onclick=()=>{S.bc[0]^=1;sv();$('camToggle').blur()};\n$('fs').onclick=()=>{toggleFull();$('fs').blur()};"],
  ["else if(t.id==='mu')","else if(t.id==='cd')S.cd=+t.value;else if(t.id==='fv')S.fv=+t.value;else if(t.id==='rp')S.rep=t.checked?1:0;else if(t.id==='hd')S.hd=t.checked?1:0;\n  else if(t.id==='mu')"],
  ["if(e.target.id==='cm'){S.cam=e.target.checked?1:0;sv()}","if(e.target.id==='cm'){S.bc[0]=e.target.checked?1:0;sv()}"],
@@ -57,21 +52,20 @@ const DMs=`const DM={gas:[7],brake:[6],jump:[0],boost:[1],drift:[2,4],cam:[3],do
 S.map=Object.assign({},DM,S.map2||{});S.map2=S.map;`;
 const js=[
  "const cv=document.getElementById('c'),g=cv.getContext('2d');",src('engine.js'),src('manette.js'),
- L(633,635),`const LVS=[{ai:.3,g:650},{ai:.65,g:650},{ai:.65,g:270},{ai:1,g:650}];`,strings,rep(L(686,694),['S.sk[i],0,3,0)','S.sk[i],0,5,0)'],['S.cl[i],0,6,i)','S.cl[i],0,10,i)']),base,rep(L(695,697),[",deco,pts,FM,fwT=0;const camT={x:0,z:0};",';']),src('ui1.js'),L(698,703),
+ L(633,635),`const LVS=[{ai:.3,g:650},{ai:.65,g:650},{ai:.65,g:270},{ai:1,g:650}];`,strings,rep(L(686,694),['S.sk[i],0,3,0)','S.sk[i],0,7,0)'],['S.cl[i],0,6,i)','S.cl[i],0,14,i)'],['S.lv,0,3,0)','S.lv,0,7,0)'],['S.mode,0,2,0)','S.mode,0,8,0)']),base,rep(L(695,697),[",deco,pts,FM,fwT=0;const camT={x:0,z:0};",';']),src('ui1.js'),L(698,703),src('modes.js'),
  src('game.js').replace("(S.cam?95:115)","110"),
  'let xpTotal=0;'.slice(0,0)+react,rep(L(190),['PAL.map((_,i)=>i)','PAL.slice(0,7).map((_,i)=>i)'],['i!==S.cl[0] && i!==6','i!==S.cl[0]&&i!==6&&!(PROCHES[S.cl[0]]||[]).includes(i)']),L(445,450),
- keys,ONL,src('rewards.js'),rep(L(677,685),["${[0,1,2,3].map(i=>`<option","${[0,1,2,3,4,5].filter(i=>own('s',i)).map(i=>`<option"],["${PAL.map((c,i)=>`<i data-c='${p},${i}' class='${S.cl[p]===i?'on':''}' style='background:${c}' title='${c}'></i>`)","${PAL.map((c,i)=>!own('c',i)?'':`<i data-c='${p},${i}' class='${S.cl[p]===i?'on':''}' style='background:${c}' title='${c}'></i>`)"]),tuto,menuJs,
- rep(L(747,758),["<button data-h='o'><span class='em'>🌐</span> ${T('ol')}</button>","<button data-h='r'><span class='em'>🏆</span> ${T('rw')}</button>${ONL()?`<button data-h='o'><span class='em'>🌐</span> ${T('ol')}</button>`:''}"],["b.dataset.h==='o'?2:0","b.dataset.h==='o'?2:b.dataset.h==='r'?4:0"]),L(759,762),L(764,777),netJs,L(891,892),DMs,rep(L(896,901),['Array.isArray(saved)&&saved.length?','Array.isArray(saved)&&(saved.length||!["gas","brake","jump","pause"].includes(a))?']),L(902,909),src('ui2.js'),pad,src('ui0.js'),css,hand,
+ keys,ONL,src('rewards.js'),tuto,"let homeOpen=true,homeT=performance.now();const hm=document.createElement('div');hm.id='home';$('wrap').appendChild(hm);",L(759,762),rep(L(764,777),["S.mode!==2&&!statsSaved","R.b!==2&&!statsSaved"]),src('menu.js'),netJs,L(891,892),DMs,rep(L(896,901),['Array.isArray(saved)&&saved.length?','Array.isArray(saved)&&(saved.length||!["gas","brake","jump","pause"].includes(a))?']),L(902,909),src('ui2.js'),pad,src('ui0.js'),hand,src('menu-clics.js'),
  `let pe2=false;setInterval(()=>{if(nLoc()<2)return;const p=pads()[1],d=!!(p&&S.map.cam.some(n=>p.buttons[n]&&p.buttons[n].pressed));if(d&&!pe2){S.bc[1]^=1;sv()}pe2=d},30);
-const th0=toHome;toHome=function(){th0();attract()};attract();$('menu').style.display='none';
+menuOpen=false;$('menu').style.display='none';attract();home();focusFirst();
 function loop(ts){
   requestAnimationFrame(loop);acc+=Math.min(60,ts-last);last=ts;view[0].rear=!!keys.KeyV;let n=0;
   while(acc>=1000/120&&n++<9){try{update()}catch(e){lastErr=e.message;console.error(e)}acc-=1000/120}
+  document.body.classList.toggle('lob',lob());skinTick();
   try{draw()}catch(e){lastErr=e.message;console.error(e)}
   if(R3D){try{render3()}catch(e){lastErr=e.message;console.error('Rendu 3D, retour au mode 2D :',e);R3D=false;$('gl').style.display='none';$('renderBadge').textContent='2D MODE'}}
 }
 let mnP=false;
-mn.addEventListener('click',e=>{const t=e.target.closest('[data-rw]');if(!t||t.disabled)return;const[k,n]=t.dataset.rw.split(','),i=+n;if(!own(k,i))return;ac();if(k==='s')S.sk[0]=i;else if(k==='c')S.cl[0]=i;else if(k==='t')S.tr=i;else S.ex=i;sv();if(k==='s'||k==='c')look();menu()});
 const MNP=['gas','brake','jump','boost','drift','cam','power','pause'];
 const MNA=[...MNP,'dodge','horn','emote','reset','oUp','oDn','oLf','oRt'];
 // Commandes choisies par l'auteur sur sa manette USB générique : prêtes sur tous les appareils.
@@ -84,5 +78,6 @@ Manette.init({jeu:'foot-caisse',reglages:[{modele:/0079.*0006/,choix:MNR}],actio
 mn.addEventListener('click',e=>{if(e.target.closest('#mnc')&&!Manette.ouvrir())$('bt').textContent=T('nopad')});
 refreshXP();
 requestAnimationFrame(ts=>{last=ts;loop(ts)});`,L(1046,1050)].join('\n');
-fs.writeFileSync(P+'../Foot-Caisse.html','<!doctype html>\n<!-- Foot-Caisse 5.0 : fusion de Foot-Caisse et de la v4.3.4-dev, avec moteur 3D façon Rocket League. -->\n'+head+'\n<script>\n'+js+'\n</script>\n</body>\n</html>\n');
+{const i=head.lastIndexOf('</style>');head=head.slice(0,i)+src('menu.css')+head.slice(i)}
+fs.writeFileSync(P+'../Foot-Caisse.html','<!doctype html>\n<!-- Foot-Caisse 6.0 : fusion de Foot-Caisse et de la v4.3.4-dev, avec moteur 3D façon Rocket League. -->\n'+head+'\n<script>\n'+js+'\n</script>\n</body>\n</html>\n');
 fs.writeFileSync(P+'out.js',js);

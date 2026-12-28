@@ -7,7 +7,8 @@ const rot=(v,k,a)=>{const c=Math.cos(a),s=Math.sin(a),x=cross(k,v),d=dot(k,v)*(1
 const UP=[0,1,0];
 
 // ===== Terrain =====
-const FX=5120,FZ=4096,CH=2044,GW=893,GH=643,GD=880,CR=8064,RF=256,RH=220,RB=92.75,HR=17;
+const FX=5120,FZ=4096,CH=2044,GW=893,GH=643,GD=880,CR=8064,RF=256,RH=220,HR=17;
+let RB=92.75;const MU={bn:1.6,pow:false,nb:false,inf:false};   // réglages changés par les modes de jeu
 const COL=["#ff7a1a","#19c3d6"],NAME=["Orange","Cyan"];
 // distance aux murs verticaux (arêtes arrondies)
 function hz(x,z){
@@ -42,7 +43,7 @@ const PADS=[];
 
 // ===== État du match =====
 let cars=[],ball,score=[0,0],time=300,state='intro',st=3,msg='',ot=false,goT=0,clk=0,rec=[],repI=0,repN=0,pred=[],predT=0,threat=-1,touch=[],now=0,lastGoal=null,feed=[],goalSpd=0,LV={ai:.6,g:650};
-const HK={fx(){},burst(){},boom(){},goalMsg(){return ''},after(){}};   // branché par l'affichage
+const HK={tick(){},fx(){},burst(){},boom(){},goalMsg(){return ''},after(){}};   // branché par l'affichage
 function mk(t,i){return{t,i,p:[0,HR,0],v:[0,0,0],f:[1,0,0],u:[0,1,0],r:[0,0,1],w:[0,0,0],boost:33,gnd:true,lock:0,jumped:false,dbl:false,jt:9,air:0,flip:0,ax:null,fd:null,pj:false,on:false,sup:false,demo:0,hc:0,yr:0,turt:0,wr:0,st:0,ai:{},pts:0,g:0,a:0,s:0,sh:0,dm:0}}
 function face(c,a){c.f=[Math.cos(a),0,Math.sin(a)];c.u=[0,1,0];c.r=[-Math.sin(a),0,Math.cos(a)]}
 const KO=[[-2560,2048],[-2560,-2048],[-3840,256],[-3840,-256],[-4608,0]];
@@ -64,7 +65,7 @@ function ballStep(b,dt){
     b.p=mad(b.p,a.n,RB-a.d);const vn=dot(b.v,a.n);if(vn>=0)continue;
     hit=Math.max(hit,-vn);
     const vp=mul(a.n,vn),sl=add(sub(b.v,vp),mul(cross(a.n,b.w),RB)),L=len(sl);
-    b.v=mad(b.v,a.n,-vn*(vn>-25?1:1.6));
+    b.v=mad(b.v,a.n,-vn*(vn>-25?1:MU.bn));
     if(L>1){const dv=mul(sl,-Math.min(1,2*Math.max(-vn,6)/L)*.285);b.v=add(b.v,dv);b.w=add(b.w,mul(cross(dv,a.n),.0278))}
   }
   const w=len(b.w);if(w>6)b.w=mul(b.w,6/w);
@@ -171,7 +172,7 @@ function goalSides(c){   // poteaux, filets : bords nets que la suspension ne vo
 }
 function hitBall(c){
   if(c.demo>0)return;
-  const d=sub(ball.p,c.p);if(len(d)>200)return;
+  const d=sub(ball.p,c.p);if(len(d)>108+RB)return;
   const l=[dot(d,c.f)-13.9,dot(d,c.u)-14,dot(d,c.r)],q=[clamp(l[0],-59,59),clamp(l[1],-24,24),clamp(l[2],-42,42)],e=sub(l,q),D=len(e);
   if(D>=RB)return;
   const le=D>.01?mul(e,1/D):[0,1,0],n=add(add(mul(c.f,le[0]),mul(c.u,le[1])),mul(c.r,le[2]));
@@ -308,9 +309,11 @@ function sim(dt,ctrl){
   if(now-predT>.1)predict();
   cars.forEach((c,i)=>{const p=c.p,v=c.v;stepCar(c,ctrl(c,i)||NOIN,dt);if(!isFinite(c.p[0]+c.p[1]+c.p[2]+c.v[0]+c.f[0])){c.p=p;c.v=v;place(c,c.t?4000:-4000,0,c.t?Math.PI:0)}});
   for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++)carCar(cars[i],cars[j]);
-  if(!ball.dead){
+  if(ball.fz>0){   // ballon gelé : une grosse frappe le libère
+    ball.fz-=dt;const p=ball.p;cars.forEach(hitBall);if(len(ball.v)>1500)ball.fz=0;else{ball.v=[0,0,0];ball.w=[0,0,0];ball.p=p}
+  }else if(!ball.dead){
     cars.forEach(hitBall);const h=ballStep(ball,dt);if(h>450)HK.fx(null,'bounce',h,ball.p);
     if(Math.abs(ball.p[0])>FX+RB&&state==='play')goal(ball.p[0]<0?1:0);
   }
-  takePads(dt);
+  takePads(dt);HK.tick(dt);
 }
