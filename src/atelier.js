@@ -32,7 +32,29 @@ function ktCheck(){for(const q of S.kt){for(const k in ATM)if(!own(k,q[k]))q[k]=
 // ----- performances : 5 réglages, 5 niveaux ; jamais en ligne ni dans le défi de la semaine -----
 const PRF=[['v','🏎️','Vitesse maximale','Top speed',2,'+'],['a','🚀','Accélération','Acceleration',5,'+'],['t','⛽','Consommation du turbo','Boost use',6,'−'],['m','🌀','Direction','Steering',4,'+'],['f','💪','Puissance de frappe','Hit power',4,'+']],PRX=[150,300,500,800,1200];
 const upL=j=>PRM.packs.includes('performance')?5:ECO.up[j]||0;
-function pfSet(){const ok=S.pf&&!net.live&&R.m!==9;for(const c of cars)if(ok&&(c.i===0||c.i===1&&nLoc()===2)){c.k={};PRF.forEach((p,j)=>{c.k[p[0]]=1+(p[5]==='+'?1:-1)*p[4]*upL(j)/100})}}
+// Seul contre des robots, les adversaires suivent en partie ta progression : rien en Débutant, la moitié en Légende.
+// Seulement la vitesse et l'accélération : mesuré sur des matchs simulés, les autres réglages gênent leur conduite.
+const partBot=()=>clamp((LV.ai-.4)*.75,0,.5);
+function pfSet(){
+  if(!S.pf||net.live||R.m===9)return;const duo=nLoc()===2,moy=PRF.reduce((a,_,j)=>a+upL(j),0)/5,q=partBot()*moy/100;
+  for(const c of cars){
+    if(c.i===0||c.i===1&&duo){c.k={};PRF.forEach((p,j)=>{c.k[p[0]]=1+(p[5]==='+'?1:-1)*p[4]*upL(j)/100})}
+    else if(!duo&&c.t===1&&q)c.k={...K1,v:1+PRF[0][4]*q,a:1+PRF[1][4]*q};
+  }
+}
+// ----- voitures des robots : pièces au hasard, et un style fixe pour chaque chef de la carrière -----
+const VN=(k,s,c)=>VB[k]+s*5+c;
+const CHEF=[{n:['Boulon','Bolt'],sk:5,kt:{a:VN('a',1,1),j:VN('j',2,2),k:VN('k',6,1),o:VN('o',0,1),m:VN('m',4,1),h:4}},{n:['Le Baron','The Baron'],sk:4,kt:{a:VN('a',6,1),j:VN('j',1,4),k:VN('k',7,4),o:VN('o',5,4),m:VN('m',8,1),h:-6,l:6}},{n:['Yéti','Yeti'],sk:7,kt:{a:1,j:VN('j',9,2),k:VN('k',4,2),o:VN('o',4,2),m:VN('m',6,0),r:5}},{n:['Phénix','Phoenix'],sk:6,kt:{a:VN('a',5,3),j:VN('j',5,3),k:VN('k',9,4),o:VN('o',4,4),m:VN('m',3,2),l:6}},{n:['La Légende','The Legend'],sk:3,kt:{a:VN('a',2,3),j:VN('j',6,3),k:VN('k',2,3),o:VN('o',6,3),m:VN('m',1,2),f:VN('f',3,2),w:6,h:-4}}];
+function botAuto(){
+  const al=n=>Math.floor(Math.random()*n),kt={};
+  for(const k in VB){if(Math.random()<.35)continue;const i=al(ATM[k]);kt[k]=i>=VB[k]-1&&k!=='f'?i+1:i}   // le numéro sauté est celui des packs payants
+  if(kt.f>=VB.f&&[1,8].includes(vari('f',kt.f).s))kt.f=0;   // trop pâles : on doit reconnaître l'équipe
+  for(const[k]of FRM)kt[k]=al(13)-6;return{sk:al(8),kt:ktIn(kt)};
+}
+function botPrep(){
+  botK=[];if(net.live||R.b===2)return;for(let i=nLoc()===2?2:1;i<6;i++)botK[i]=botAuto();
+  if(R.m===3&&CUR.st%6===5){const c=CHEF[CUR.st/6|0];botK[1]={n:c.n,sk:c.sk,kt:ktIn(c.kt)}}
+}
 
 // ----- 3D : pièces ajoutées sur la voiture. X : outils et mesures donnés par buildCar -----
 function atelier3(kt,X){
@@ -150,7 +172,7 @@ function pAtelier(){
     return h+`<div class='pfs'>${PRF.map((p,j)=>{const l=upL(j),m=l>=5,x=PRX[l],e=n=>p[5]+' '+p[4]*n+' %';return `<button data-up='${j}' class='pfr ${m?'mx':''} ${!m&&ECO.c<x?'no':''}'><i>${p[1]}</i><span><b>${Z(p[2],p[3])}</b><u>${[1,2,3,4,5].map(n=>`<s class='${n<=l?'y':''}'></s>`).join('')}</u><small>${l?e(l):Z('D’origine','Stock')}${m?'':' → '+e(l+1)}</small></span>${m?`<em>✓ Max</em>`:arm==='up'+j?`<em class='ar'>${Z('Confirmer ?','Confirm?')}</em>`:coin(x)}</button>`}).join('')}</div>
     ${!all&&pk('performance')?`<button data-prem='performance' class='py'>💎 ${Z('Tout au maximum','Max everything')} · ${eur(CATL.packs.performance)}</button>`:''}
     <div class='ch'><button data-pfo='1' class='${S.pf?'on':''}'>${Z('Améliorations actives','Upgrades on')}</button><button data-pfo='0' class='${S.pf?'':'on'}'>${Z('Voiture d’origine','Stock car')}</button></div>
-    <p>${Z('Elles comptent contre l’ordinateur et à deux sur le même écran, où elles valent pour les deux joueurs. En ligne et dans le défi de la semaine, toutes les voitures sont identiques : on ne peut pas y acheter la victoire.','They count against the computer and in split screen, where both players get them. Online and in the weekly challenge all cars are identical: you cannot buy a win there.')}</p>`;
+    <p>${Z('Elles comptent contre l’ordinateur et à deux sur le même écran, où elles valent pour les deux joueurs. Dans les niveaux difficiles, les robots adverses progressent aussi un peu avec toi. En ligne et dans le défi de la semaine, toutes les voitures sont identiques : on ne peut pas y acheter la victoire.','They count against the computer and in split screen, where both players get them. At high difficulty, opposing bots also improve a little with you. Online and in the weekly challenge all cars are identical: you cannot buy a win there.')}</p>`;
   }
   if(atc==='z'){
     const o=own('z',1),q=inShop('z',1);

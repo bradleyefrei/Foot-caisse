@@ -38,7 +38,7 @@ function netDo(a){
 // Personne ne répond depuis 12 s (onglet caché, réseau coupé) : on ne laisse pas le joueur bloqué.
 setInterval(()=>{if(net.live&&performance.now()-net.vu>12000&&!document.hidden){quitNet();showReactionToast(Z('L’autre joueur ne répond plus','The other player stopped responding'))}},1000);
 function netFin(){   // gains d'un match en ligne, chacun chez soi
-  if(net.fini)return;net.fini=true;const m=me(),d=score[m]-score[1-m],g=score[m]*10+(d>0?60:10);ECO.c+=g;eco();saiAdd(g);showReactionToast(Z('Match en ligne : +','Online match: +')+g+Z(' pièces',' coins'));
+  if(net.fini)return;net.fini=true;const m=me(),d=score[m]-score[1-m],g=score[m]*15+(d>0?90:25);ECO.c+=g;eco();saiAdd(Math.round(g/1.5));showReactionToast(Z('Match en ligne : +','Online match: +')+g+Z(' pièces',' coins'));
 }
 function onl(){
   const w=netE!=='';return `<h3>${T('on')}</h3><p>${Z('Un contre un, en temps réel. Pas de discussion écrite : seulement des réactions en images.','One on one, in real time. No text chat: only picture reactions.')}</p>${w?`<button data-net='stop'>${Z('Annuler','Cancel')}</button>`:`<div class='mds'><button data-net='rapide' class='cd k0'><i>⚡</i><b>${Z('Match rapide','Quick match')}</b><small>${Z('Contre un joueur au hasard','Against a random player')}</small></button><button data-net='cree' class='cd k5'><i>🤝</i><b>${Z('Inviter un ami','Invite a friend')}</b><small>${Z('Crée un code à lui donner','Creates a code to share')}</small></button></div><div class='rt'><input id='nc' type='text' maxlength='8' autocomplete='off' placeholder='ABC234' aria-label='${Z('Code du salon','Room code')}'><button data-net='code'>${T('nj')}</button></div>`}<p class='cde' role='status'><b id='ns'>${esc(net.msg)}</b></p>`;

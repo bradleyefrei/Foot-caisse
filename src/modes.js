@@ -11,11 +11,11 @@ const MIC=['⏱️','🥅','🎯','🗺️','🏆','🧨','⏳','🏹','🧪','�
 // ----- sauvegarde : pièces, achats, étoiles -----
 let ECO;
 function litEco(d){
-  const ECO={c:0,buy:[],st:[],dr:[],cup:0,tn:null,best:0,day:null,wk:null,ss:null,up:[0,0,0,0,0]};if(!d||typeof d!=='object')return ECO;const st=(a,n)=>Array.from({length:n},(_,i)=>intIn(Array.isArray(a)?a[i]:0,0,3,0));
+  const ECO={c:0,buy:[],st:[],dr:[],cup:0,tn:null,best:0,day:null,wk:null,ss:null,dq:null,up:[0,0,0,0,0]};if(!d||typeof d!=='object')return ECO;const st=(a,n)=>Array.from({length:n},(_,i)=>intIn(Array.isArray(a)?a[i]:0,0,3,0));
   ECO.c=intIn(d.c,0,9999999,0);ECO.buy=Array.isArray(d.buy)?d.buy.filter(x=>typeof x==='string').slice(0,600):[];ECO.st=st(d.st,30);ECO.dr=st(d.dr,6);ECO.cup=intIn(d.cup,0,3,0);ECO.best=intIn(d.best,0,999,0);ECO.up=ECO.up.map((_,i)=>intIn(Array.isArray(d.up)?d.up[i]:0,0,5,0));
   const t=d.tn;if(t&&Array.isArray(t.br)&&t.br.length===8&&[...t.br].sort().join()==='0,1,2,3,4,5,6,7'&&t.br[0]===0&&Array.isArray(t.w)&&t.w.length<=3&&t.w.every((w,i)=>Array.isArray(w)&&w.length===(4>>i)&&w.every(x=>intIn(x,0,7,-1)>=0)))ECO.tn={cup:intIn(t.cup,0,2,0),br:t.br,w:t.w,end:t.end===1?1:t.end===-1?-1:0};
   if(d.day&&typeof d.day.d==='string'&&Array.isArray(d.day.p))ECO.day={d:d.day.d,p:[0,1,2].map(i=>intIn(d.day.p[i],0,9999,0))};
-  if(d.wk)ECO.wk={s:intIn(d.wk.s,0,1e5,0),b:intIn(d.wk.b,0,4000,0)};if(d.ss)ECO.ss={n:intIn(d.ss.n,0,1e5,0),p:intIn(d.ss.p,0,99999,0)};return ECO}
+  if(d.wk)ECO.wk={s:intIn(d.wk.s,0,1e5,0),b:intIn(d.wk.b,0,4000,0)};if(d.dq)ECO.dq={d:intIn(d.dq.d,0,1e5,0),n:intIn(d.dq.n,0,1e5,0)};if(d.ss)ECO.ss={n:intIn(d.ss.n,0,1e5,0),p:intIn(d.ss.p,0,99999,0)};return ECO}
 {let d=null;try{d=JSON.parse(localStorage.getItem('fc_eco')||'null')}catch(e){}ECO=litEco(d)}
 const eco=()=>{try{localStorage.setItem('fc_eco',JSON.stringify(ECO))}catch(e){}garder()};
 const star=i=>ECO.st[i]||0,stars=()=>ECO.st.reduce((a,b)=>a+(b||0),0),open=i=>i===0||star(i-1)>0;
@@ -39,7 +39,7 @@ const muOf=()=>{const r={};MUT.forEach((m,i)=>{const v=m[2][S.mu[i]][2];if(!v)re
 
 // ----- tournoi -----
 const TEAMS=[['Toi','You'],['Les Boulons','The Bolts'],['Pneus Lisses','Bald Tyres'],['Gang du Klaxon','Honk Gang'],['Turbo Union','Turbo Union'],['Les Cardans','The Drivers'],['FC Cambouis','Grease FC'],['Nitro Club','Nitro Club']];
-const CUP=[['Bronze','Bronze','🥉',.3,200],['Argent','Silver','🥈',.58,400],['Or','Gold','🥇',.82,800]];
+const CUP=[['Bronze','Bronze','🥉',.3,300],['Argent','Silver','🥈',.58,600],['Or','Gold','🥇',.82,1200]];
 function newCup(k){const a=[1,2,3,4,5,6,7].sort(()=>Math.random()-.5);ECO.tn={cup:k,br:[0,...a],w:[],end:0};eco()}
 const rnd=()=>{const t=ECO.tn;return t.w.length?t.w[t.w.length-1]:t.br},tnOpp=()=>rnd()[1];
 function tnDone(win){
@@ -114,26 +114,31 @@ HK.tick=dt=>{
 };
 
 // ----- missions du jour -----
-const MIS=[['g',5,60,'Marque 5 buts','Score 5 goals','⚽'],['w',2,80,'Gagne 2 matchs','Win 2 matches','🏆'],['s',3,60,'Fais 3 arrêts','Make 3 saves','🧤'],['t',8,60,'Réussis 8 tirs cadrés','Make 8 shots on goal','🎯'],['d',2,70,'Démolis 2 adversaires','Demolish 2 opponents','💥'],['m',1,60,'Sois meilleur joueur','Be the MVP','⭐'],['a',2,50,'Fais 2 passes décisives','Make 2 assists','🤝'],['p',4,50,'Joue 4 matchs','Play 4 matches','🎮']];
+const MIS=[['g',5,90,'Marque 5 buts','Score 5 goals','⚽'],['w',2,120,'Gagne 2 matchs','Win 2 matches','🏆'],['s',3,90,'Fais 3 arrêts','Make 3 saves','🧤'],['t',8,90,'Réussis 8 tirs cadrés','Make 8 shots on goal','🎯'],['d',2,105,'Démolis 2 adversaires','Demolish 2 opponents','💥'],['m',1,90,'Sois meilleur joueur','Be the MVP','⭐'],['a',2,75,'Fais 2 passes décisives','Make 2 assists','🤝'],['p',4,75,'Joue 4 matchs','Play 4 matches','🎮']];
 function today(){
   const n=new Date(),d=n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate();if(!ECO.day||ECO.day.d!==d){ECO.day={d,p:[0,0,0]};eco()}
   let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const l=MIS.map((_,i)=>i),o=[];while(o.length<3){o.push(l.splice(h%l.length,1)[0]);h=(h*1103515245+12345)>>>0}return o.map((k,i)=>({m:MIS[k],v:ECO.day.p[i],i}));
 }
 function mission(v,out){today().forEach(q=>{const a=v[q.m[0]]||0,b=q.v;if(!a||b>=q.m[1])return;const n=Math.min(q.m[1],b+a);ECO.day.p[q.i]=n;if(n>=q.m[1]){out.push([q.m[5]+' '+Z('Mission : ','Mission: ')+Z(q.m[3],q.m[4]),q.m[2]])}})}
 
+// ----- récompense quotidienne : 7 paliers qui se suivent ; un jour manqué ne fait rien perdre -----
+const QUO=[50,75,100,125,150,200,400],jourN=()=>{const n=new Date();return Math.floor((n-n.getTimezoneOffset()*6e4)/864e5)};
+const quoN=()=>ECO.dq?ECO.dq.n:0,quoOk=()=>!ECO.dq||ECO.dq.d<jourN()||ECO.dq.d>jourN()+1;
+function quoPrend(){if(!quoOk())return 0;const g=QUO[quoN()%7];ECO.dq={d:jourN(),n:quoN()+1};ECO.c+=g;eco();return g}
+
 // ----- fin de partie : pièces et étoiles -----
 function finish(){
   RES=null;if(net.live){netFin();return}const c=cars[0],d=score[0]-score[1],win=d>0,L=[],r=RES={L,m:R.m,win,st:0,next:null};if(R.b===2&&R.m!==7)return;
-  if(R.m===7){const k=CUR.dr,s=Math.max(0,score[0]-2),o=ECO.dr[k]||0;r.st=s;msg=score[0]+' / 5';msgColor='#ffe08a';if(s>o){ECO.dr[k]=s;L.push([Z('Nouvelles étoiles','New stars'),(s-o)*30])}else if(score[0])L.push([Z('Essais réussis','Successful tries'),score[0]*2])}
+  if(R.m===7){const k=CUR.dr,s=Math.max(0,score[0]-2),o=ECO.dr[k]||0;r.st=s;msg=score[0]+' / 5';msgColor='#ffe08a';if(s>o){ECO.dr[k]=s;L.push([Z('Nouvelles étoiles','New stars'),(s-o)*45])}else if(score[0])L.push([Z('Essais réussis','Successful tries'),score[0]*3])}
   else{
-    const k=R.xp;if(c.g)L.push([Z('Buts marqués : ','Goals scored: ')+c.g,Math.round(10*k)*c.g]);
+    const k=R.xp;L.push([Z('Match joué','Match played'),15]);if(c.g)L.push([Z('Buts marqués : ','Goals scored: ')+c.g,Math.round(15*k)*c.g]);
     if(R.m===9)defiFin(c,L);
-    else if(R.m===6){msg=Z('TEMPS ÉCOULÉ : ','TIME UP: ')+score[0]+Z(score[0]>1?' BUTS':' BUT',score[0]===1?' GOAL':' GOALS');msgColor='#ffe08a';if(score[0]>ECO.best){L.push([Z('Nouveau record','New record'),(score[0]-ECO.best)*15]);ECO.best=score[0]}}
-    else if(win)L.push([Z('Victoire','Win'),Math.round(50*k)]);
-    if(mvp===c&&c.pts)L.push([Z('Meilleur joueur','MVP'),20]);
-    if(R.m===3){const s=win?1+(d>=2?1:0)+(objOk(CAR[CUR.st][7],c,d)?1:0):0,o=star(CUR.st);r.st=s;if(s>o){ECO.st[CUR.st]=s;L.push([Z('Nouvelles étoiles','New stars'),(s-o)*40])}if(win&&CUR.st<29)r.next=CUR.st+1}
+    else if(R.m===6){msg=Z('TEMPS ÉCOULÉ : ','TIME UP: ')+score[0]+Z(score[0]>1?' BUTS':' BUT',score[0]===1?' GOAL':' GOALS');msgColor='#ffe08a';if(score[0]>ECO.best){L.push([Z('Nouveau record','New record'),(score[0]-ECO.best)*20]);ECO.best=score[0]}}
+    else if(win)L.push([Z('Victoire','Win'),Math.round(80*k)]);
+    if(mvp===c&&c.pts)L.push([Z('Meilleur joueur','MVP'),30]);
+    if(R.m===3){const s=win?1+(d>=2?1:0)+(objOk(CAR[CUR.st][7],c,d)?1:0):0,o=star(CUR.st);r.st=s;if(s>o){ECO.st[CUR.st]=s;L.push([Z('Nouvelles étoiles','New stars'),(s-o)*60])}if(win&&CUR.st<29)r.next=CUR.st+1}
     if(R.m===4){tnDone(win);const t=ECO.tn;if(t.end===1)L.push([Z('Coupe : ','Cup: ')+Z(CUP[t.cup][0],CUP[t.cup][1]),CUP[t.cup][4]]);else if(win)r.next=0}
     mission({g:c.g,s:c.s,t:c.sh+c.g,d:c.dm,a:c.a,m:mvp===c&&c.pts?1:0,w:win&&R.m!==6?1:0,p:1},L);
   }
-  r.sum=L.reduce((a,b)=>a+b[1],0);ECO.c+=r.sum;eco();saiAdd(r.sum);if(R.m===3)for(let i=0;i<30;i++)ECO.st[i]=star(i);
+  r.sum=L.reduce((a,b)=>a+b[1],0);ECO.c+=r.sum;eco();saiAdd(Math.round(r.sum/1.5));if(R.m===3)for(let i=0;i<30;i++)ECO.st[i]=star(i);
 }

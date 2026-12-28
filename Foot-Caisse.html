@@ -158,6 +158,9 @@ body.tc #xpHud{display:none!important}@media(max-height:520px){body.tc #topBar{d
 #menu .it img{width:100%;max-width:150px;height:auto;aspect-ratio:8/5;margin:-4px 0 0}#menu .vc{margin:-4px 0 14px}#menu .vc i{all:unset;display:inline-block;width:12px;height:12px;margin-right:7px;border-radius:50%;box-shadow:0 0 0 1.5px #ffffff80;vertical-align:-1px}
 #menu .it i.ph{width:100%;max-width:150px;height:auto;aspect-ratio:8/5;margin:-4px 0 0;box-shadow:none}
 @media(max-height:520px),(max-width:620px){#menu .cat,#menu .vc{flex-wrap:nowrap;overflow:auto hidden;scrollbar-width:none;margin-bottom:8px;padding:3px}#menu .cat button,#menu .vc button{flex:none}}@media(max-height:520px){#menu .hd .tt{font-size:17px;margin-bottom:6px}#menu .vc{margin-top:0}}
+
+/* récompense du jour */
+.qj{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:9px}.qj span{padding:6px 0;border-radius:6px;text-align:center;font:800 11px system-ui,sans-serif;color:#a9c3e0;background:#ffffff14}.qj .ok{color:#8fe9b0;background:#12382f}.qj .nx{color:#1c0d00;background:#ffc64a}#home .qd button{display:block;padding:8px;text-align:center;transform:none;border:0;border-radius:8px;background:linear-gradient(95deg,#ff8a1e,#ffc64a)}#home .qd button>*{transform:none}#home .qd button b{color:#1c0d00;font-size:14px}#home .qd button:hover,#home .qd button:focus{transform:none;background:#ffd05a}
 </style>
 </head>
 <body>
@@ -811,11 +814,11 @@ const MIC=['⏱️','🥅','🎯','🗺️','🏆','🧨','⏳','🏹','🧪','�
 // ----- sauvegarde : pièces, achats, étoiles -----
 let ECO;
 function litEco(d){
-  const ECO={c:0,buy:[],st:[],dr:[],cup:0,tn:null,best:0,day:null,wk:null,ss:null,up:[0,0,0,0,0]};if(!d||typeof d!=='object')return ECO;const st=(a,n)=>Array.from({length:n},(_,i)=>intIn(Array.isArray(a)?a[i]:0,0,3,0));
+  const ECO={c:0,buy:[],st:[],dr:[],cup:0,tn:null,best:0,day:null,wk:null,ss:null,dq:null,up:[0,0,0,0,0]};if(!d||typeof d!=='object')return ECO;const st=(a,n)=>Array.from({length:n},(_,i)=>intIn(Array.isArray(a)?a[i]:0,0,3,0));
   ECO.c=intIn(d.c,0,9999999,0);ECO.buy=Array.isArray(d.buy)?d.buy.filter(x=>typeof x==='string').slice(0,600):[];ECO.st=st(d.st,30);ECO.dr=st(d.dr,6);ECO.cup=intIn(d.cup,0,3,0);ECO.best=intIn(d.best,0,999,0);ECO.up=ECO.up.map((_,i)=>intIn(Array.isArray(d.up)?d.up[i]:0,0,5,0));
   const t=d.tn;if(t&&Array.isArray(t.br)&&t.br.length===8&&[...t.br].sort().join()==='0,1,2,3,4,5,6,7'&&t.br[0]===0&&Array.isArray(t.w)&&t.w.length<=3&&t.w.every((w,i)=>Array.isArray(w)&&w.length===(4>>i)&&w.every(x=>intIn(x,0,7,-1)>=0)))ECO.tn={cup:intIn(t.cup,0,2,0),br:t.br,w:t.w,end:t.end===1?1:t.end===-1?-1:0};
   if(d.day&&typeof d.day.d==='string'&&Array.isArray(d.day.p))ECO.day={d:d.day.d,p:[0,1,2].map(i=>intIn(d.day.p[i],0,9999,0))};
-  if(d.wk)ECO.wk={s:intIn(d.wk.s,0,1e5,0),b:intIn(d.wk.b,0,4000,0)};if(d.ss)ECO.ss={n:intIn(d.ss.n,0,1e5,0),p:intIn(d.ss.p,0,99999,0)};return ECO}
+  if(d.wk)ECO.wk={s:intIn(d.wk.s,0,1e5,0),b:intIn(d.wk.b,0,4000,0)};if(d.dq)ECO.dq={d:intIn(d.dq.d,0,1e5,0),n:intIn(d.dq.n,0,1e5,0)};if(d.ss)ECO.ss={n:intIn(d.ss.n,0,1e5,0),p:intIn(d.ss.p,0,99999,0)};return ECO}
 {let d=null;try{d=JSON.parse(localStorage.getItem('fc_eco')||'null')}catch(e){}ECO=litEco(d)}
 const eco=()=>{try{localStorage.setItem('fc_eco',JSON.stringify(ECO))}catch(e){}garder()};
 const star=i=>ECO.st[i]||0,stars=()=>ECO.st.reduce((a,b)=>a+(b||0),0),open=i=>i===0||star(i-1)>0;
@@ -839,7 +842,7 @@ const muOf=()=>{const r={};MUT.forEach((m,i)=>{const v=m[2][S.mu[i]][2];if(!v)re
 
 // ----- tournoi -----
 const TEAMS=[['Toi','You'],['Les Boulons','The Bolts'],['Pneus Lisses','Bald Tyres'],['Gang du Klaxon','Honk Gang'],['Turbo Union','Turbo Union'],['Les Cardans','The Drivers'],['FC Cambouis','Grease FC'],['Nitro Club','Nitro Club']];
-const CUP=[['Bronze','Bronze','🥉',.3,200],['Argent','Silver','🥈',.58,400],['Or','Gold','🥇',.82,800]];
+const CUP=[['Bronze','Bronze','🥉',.3,300],['Argent','Silver','🥈',.58,600],['Or','Gold','🥇',.82,1200]];
 function newCup(k){const a=[1,2,3,4,5,6,7].sort(()=>Math.random()-.5);ECO.tn={cup:k,br:[0,...a],w:[],end:0};eco()}
 const rnd=()=>{const t=ECO.tn;return t.w.length?t.w[t.w.length-1]:t.br},tnOpp=()=>rnd()[1];
 function tnDone(win){
@@ -914,28 +917,33 @@ HK.tick=dt=>{
 };
 
 // ----- missions du jour -----
-const MIS=[['g',5,60,'Marque 5 buts','Score 5 goals','⚽'],['w',2,80,'Gagne 2 matchs','Win 2 matches','🏆'],['s',3,60,'Fais 3 arrêts','Make 3 saves','🧤'],['t',8,60,'Réussis 8 tirs cadrés','Make 8 shots on goal','🎯'],['d',2,70,'Démolis 2 adversaires','Demolish 2 opponents','💥'],['m',1,60,'Sois meilleur joueur','Be the MVP','⭐'],['a',2,50,'Fais 2 passes décisives','Make 2 assists','🤝'],['p',4,50,'Joue 4 matchs','Play 4 matches','🎮']];
+const MIS=[['g',5,90,'Marque 5 buts','Score 5 goals','⚽'],['w',2,120,'Gagne 2 matchs','Win 2 matches','🏆'],['s',3,90,'Fais 3 arrêts','Make 3 saves','🧤'],['t',8,90,'Réussis 8 tirs cadrés','Make 8 shots on goal','🎯'],['d',2,105,'Démolis 2 adversaires','Demolish 2 opponents','💥'],['m',1,90,'Sois meilleur joueur','Be the MVP','⭐'],['a',2,75,'Fais 2 passes décisives','Make 2 assists','🤝'],['p',4,75,'Joue 4 matchs','Play 4 matches','🎮']];
 function today(){
   const n=new Date(),d=n.getFullYear()+'-'+(n.getMonth()+1)+'-'+n.getDate();if(!ECO.day||ECO.day.d!==d){ECO.day={d,p:[0,0,0]};eco()}
   let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;const l=MIS.map((_,i)=>i),o=[];while(o.length<3){o.push(l.splice(h%l.length,1)[0]);h=(h*1103515245+12345)>>>0}return o.map((k,i)=>({m:MIS[k],v:ECO.day.p[i],i}));
 }
 function mission(v,out){today().forEach(q=>{const a=v[q.m[0]]||0,b=q.v;if(!a||b>=q.m[1])return;const n=Math.min(q.m[1],b+a);ECO.day.p[q.i]=n;if(n>=q.m[1]){out.push([q.m[5]+' '+Z('Mission : ','Mission: ')+Z(q.m[3],q.m[4]),q.m[2]])}})}
 
+// ----- récompense quotidienne : 7 paliers qui se suivent ; un jour manqué ne fait rien perdre -----
+const QUO=[50,75,100,125,150,200,400],jourN=()=>{const n=new Date();return Math.floor((n-n.getTimezoneOffset()*6e4)/864e5)};
+const quoN=()=>ECO.dq?ECO.dq.n:0,quoOk=()=>!ECO.dq||ECO.dq.d<jourN()||ECO.dq.d>jourN()+1;
+function quoPrend(){if(!quoOk())return 0;const g=QUO[quoN()%7];ECO.dq={d:jourN(),n:quoN()+1};ECO.c+=g;eco();return g}
+
 // ----- fin de partie : pièces et étoiles -----
 function finish(){
   RES=null;if(net.live){netFin();return}const c=cars[0],d=score[0]-score[1],win=d>0,L=[],r=RES={L,m:R.m,win,st:0,next:null};if(R.b===2&&R.m!==7)return;
-  if(R.m===7){const k=CUR.dr,s=Math.max(0,score[0]-2),o=ECO.dr[k]||0;r.st=s;msg=score[0]+' / 5';msgColor='#ffe08a';if(s>o){ECO.dr[k]=s;L.push([Z('Nouvelles étoiles','New stars'),(s-o)*30])}else if(score[0])L.push([Z('Essais réussis','Successful tries'),score[0]*2])}
+  if(R.m===7){const k=CUR.dr,s=Math.max(0,score[0]-2),o=ECO.dr[k]||0;r.st=s;msg=score[0]+' / 5';msgColor='#ffe08a';if(s>o){ECO.dr[k]=s;L.push([Z('Nouvelles étoiles','New stars'),(s-o)*45])}else if(score[0])L.push([Z('Essais réussis','Successful tries'),score[0]*3])}
   else{
-    const k=R.xp;if(c.g)L.push([Z('Buts marqués : ','Goals scored: ')+c.g,Math.round(10*k)*c.g]);
+    const k=R.xp;L.push([Z('Match joué','Match played'),15]);if(c.g)L.push([Z('Buts marqués : ','Goals scored: ')+c.g,Math.round(15*k)*c.g]);
     if(R.m===9)defiFin(c,L);
-    else if(R.m===6){msg=Z('TEMPS ÉCOULÉ : ','TIME UP: ')+score[0]+Z(score[0]>1?' BUTS':' BUT',score[0]===1?' GOAL':' GOALS');msgColor='#ffe08a';if(score[0]>ECO.best){L.push([Z('Nouveau record','New record'),(score[0]-ECO.best)*15]);ECO.best=score[0]}}
-    else if(win)L.push([Z('Victoire','Win'),Math.round(50*k)]);
-    if(mvp===c&&c.pts)L.push([Z('Meilleur joueur','MVP'),20]);
-    if(R.m===3){const s=win?1+(d>=2?1:0)+(objOk(CAR[CUR.st][7],c,d)?1:0):0,o=star(CUR.st);r.st=s;if(s>o){ECO.st[CUR.st]=s;L.push([Z('Nouvelles étoiles','New stars'),(s-o)*40])}if(win&&CUR.st<29)r.next=CUR.st+1}
+    else if(R.m===6){msg=Z('TEMPS ÉCOULÉ : ','TIME UP: ')+score[0]+Z(score[0]>1?' BUTS':' BUT',score[0]===1?' GOAL':' GOALS');msgColor='#ffe08a';if(score[0]>ECO.best){L.push([Z('Nouveau record','New record'),(score[0]-ECO.best)*20]);ECO.best=score[0]}}
+    else if(win)L.push([Z('Victoire','Win'),Math.round(80*k)]);
+    if(mvp===c&&c.pts)L.push([Z('Meilleur joueur','MVP'),30]);
+    if(R.m===3){const s=win?1+(d>=2?1:0)+(objOk(CAR[CUR.st][7],c,d)?1:0):0,o=star(CUR.st);r.st=s;if(s>o){ECO.st[CUR.st]=s;L.push([Z('Nouvelles étoiles','New stars'),(s-o)*60])}if(win&&CUR.st<29)r.next=CUR.st+1}
     if(R.m===4){tnDone(win);const t=ECO.tn;if(t.end===1)L.push([Z('Coupe : ','Cup: ')+Z(CUP[t.cup][0],CUP[t.cup][1]),CUP[t.cup][4]]);else if(win)r.next=0}
     mission({g:c.g,s:c.s,t:c.sh+c.g,d:c.dm,a:c.a,m:mvp===c&&c.pts?1:0,w:win&&R.m!==6?1:0,p:1},L);
   }
-  r.sum=L.reduce((a,b)=>a+b[1],0);ECO.c+=r.sum;eco();saiAdd(r.sum);if(R.m===3)for(let i=0;i<30;i++)ECO.st[i]=star(i);
+  r.sum=L.reduce((a,b)=>a+b[1],0);ECO.c+=r.sum;eco();saiAdd(Math.round(r.sum/1.5));if(R.m===3)for(let i=0;i<30;i++)ECO.st[i]=star(i);
 }
 
 // ===== Commandes tactiles : un stick flottant à gauche, des boutons à droite (le pouce peut glisser de l'un à l'autre) =====
@@ -974,13 +982,13 @@ let last=0,acc=0,statsSaved=false,msgColor='#ffffff',camCut=true,apPrev=false,en
 const lob=()=>homeOpen||menuOpen&&!started;   // écrans d'accueil et de menu hors partie
 const nLoc=()=>net.live?1:(S.loc===2&&!R.solo?2:1),me=()=>net.role==='g'?1:0;
 function useAI(){return nLoc()<2&&!net.live&&R.b!==2}
-function nameOf(c){return c.i<2?teamName(c.t):['Turbo','Piston','Gomme','Boulon'][c.i-2]||'Bot'}
+function nameOf(c){if(botK[c.i]&&botK[c.i].n)return Z(...botK[c.i].n);return c.i<2?teamName(c.t):['Turbo','Piston','Gomme','Boulon'][c.i-2]||'Bot'}
 function build(){const solo=R.b===2&&!net.live&&nLoc()<2;setup(net.live||R.b===2?1:R.n,solo);cars.forEach(c=>c.inf=(R.b===2||MU.inf)&&!net.live);pfSet();camCut=true}
-function newGame(){applyRules(rules());net.fini=false;if(R.m===9)defiStart();RES=null;endUI(false);score=[0,0];time=R.dur;ot=false;feed=[];statsSaved=false;msgColor='#ffffff';msg='';lastGoal=null;
+function newGame(){applyRules(rules());botPrep();net.fini=false;if(R.m===9)defiStart();RES=null;endUI(false);score=[0,0];time=R.dur;ot=false;feed=[];statsSaved=false;msgColor='#ffffff';msg='';lastGoal=null;
   try{oppC=useAI()||net.live?randomOpponentColor():-1;look()}catch(e){}
   build();cars.forEach(c=>c.pj=true);state='intro';st=R.b===2&&!net.live?1:3;mvp=null;if(R.m===7)drillPlace()}
-let mvp=null,oppC=-1;
-function attract(){applyRules({b:0,m:0,first:5,n:2,dur:300,xp:1,mu:{}});oppC=-1;score=[0,0];time=300;ot=false;feed=[];setup(1,true);place(cars[0],0,0,0);ball.p=[-110,RB,-310];cars[0].inf=false;state='play';camCut=true;look()}
+let mvp=null,oppC=-1,botK=[];   // botK : voiture et pièces de chaque robot, tirées au début du match
+function attract(){botK=[];applyRules({b:0,m:0,first:5,n:2,dur:300,xp:1,mu:{}});oppC=-1;score=[0,0];time=300;ot=false;feed=[];setup(1,true);place(cars[0],0,0,0);ball.p=[-110,RB,-310];cars[0].inf=false;state='play';camCut=true;look()}
 function endGame(){state='end';endT=0;mvp=cars.slice().sort((a,b)=>b.pts-a.pts)[0];const w=score[0]===score[1]?-1:score[0]>score[1]?0:1;msgColor=w<0?'#ffffff':COL[w];msg=w<0?T('draw'):teamName(w)+' '+T('wins');cars.forEach(c=>c.on=false);finishStats();finish();fx(null,'end')}
 
 // ===== Commandes =====
@@ -1143,14 +1151,23 @@ function buildCar(col,sk,kt){
   const wh=[];[[wx[0],-1,0],[wx[0],1,0],[wx[1],-1,1],[wx[1],1,1]].forEach(q=>{const r=B.w[q[2]],piv=new THREE.Group(),sp=new THREE.Group();piv.position.set(q[0],r-17,q[1]*(B.W/2+1));
     const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,15,20),dark);t.rotation.x=Math.PI/2;t.castShadow=true;sp.add(t);if(kt.j)sp.add(jante(kt.j,r,mat,col,gold));else{const h=new THREE.Mesh(new THREE.CylinderGeometry(r*.58,r*.58,16,6),mat(0xcfd8e2,{metalness:.8}));h.rotation.x=Math.PI/2;sp.add(h)}piv.add(sp);G.add(piv);wh.push({piv,sp,f:!q[2]})});
   const gl=new THREE.Mesh(new THREE.PlaneGeometry(150,110),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,map:softTex()}));gl.rotation.x=-Math.PI/2;gl.position.y=-15.5;G.add(gl);
+  souder(G,[fl,gl]);wh.forEach(w=>{w.sp.children.filter(o=>o.isGroup).forEach(j=>{j.updateMatrix();j.children.slice().forEach(o=>w.sp.add(o));w.sp.remove(j)});souder(w.sp,[])});
   G.userData={fl,wh,gl,kl};G.matrixAutoUpdate=false;return G;
+}
+// Réunit les morceaux de même matière : une voiture très décorée se dessine aussi vite qu'une simple.
+function souder(G,sauf){
+  const M=new Map();for(const o of G.children.slice())if(o.isMesh&&!sauf.includes(o)){if(!M.has(o.material))M.set(o.material,[]);M.get(o.material).push(o)}
+  M.forEach((l,m)=>{
+    const g3=l.map(o=>{o.updateMatrix();const a=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();a.applyMatrix4(o.matrix);o.geometry.dispose();G.remove(o);return a}),n=g3.reduce((a,b)=>a+b.attributes.position.count,0),r=new THREE.BufferGeometry();
+    for(const k of['position','normal']){const t=new Float32Array(n*3);let i=0;for(const q of g3){t.set(q.attributes[k].array,i);i+=q.attributes[k].array.length}r.setAttribute(k,new THREE.BufferAttribute(t,3))}
+    const o=new THREE.Mesh(r,m);o.castShadow=true;G.add(o)});
 }
 let _st;function softTex(){if(_st)return _st;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),r=x.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(1,'#fff0');x.fillStyle=r;x.fillRect(0,0,64,64);return _st=new THREE.CanvasTexture(c)}
 function look(){
   for(let i=0;i<2;i++)COL[i]=PAL[net.live?(i===me()?S.cl[0]:oppC>=0?oppC:S.cl[1]):i===1&&oppC>=0?oppC:S.cl[i]];
   if(!R3D)return;
   carM.forEach(m=>{scene.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})});carM=[];
-  for(let i=0;i<6;i++){const m=buildCar(COL[i%2],i<2?(net.live?(i===me()?S.sk[0]:net.osk||0):S.sk[i]):(S.sk[i%2]+(i>>1))%4,i>1?null:net.live?(i===me()?S.kt[0]:net.okt):i&&nLoc()<2?null:S.kt[i]);m.visible=false;scene.add(m);carM.push(m);trails[i].mat.color.set(COL[i%2])}
+  for(let i=0;i<6;i++){const m=buildCar(COL[i%2],botK[i]?botK[i].sk:i<2?(net.live?(i===me()?S.sk[0]:net.osk||0):S.sk[i]):(S.sk[i%2]+(i>>1))%4,botK[i]?botK[i].kt:i>1?null:net.live?(i===me()?S.kt[0]:net.okt):i&&nLoc()<2?null:S.kt[i]);m.visible=false;scene.add(m);carM.push(m);trails[i].mat.color.set(COL[i%2])}
   arenaColors();paintGrass(S.th);
 }
 let sides=[],goalMats=[[],[]];
@@ -1451,7 +1468,29 @@ function ktCheck(){for(const q of S.kt){for(const k in ATM)if(!own(k,q[k]))q[k]=
 // ----- performances : 5 réglages, 5 niveaux ; jamais en ligne ni dans le défi de la semaine -----
 const PRF=[['v','🏎️','Vitesse maximale','Top speed',2,'+'],['a','🚀','Accélération','Acceleration',5,'+'],['t','⛽','Consommation du turbo','Boost use',6,'−'],['m','🌀','Direction','Steering',4,'+'],['f','💪','Puissance de frappe','Hit power',4,'+']],PRX=[150,300,500,800,1200];
 const upL=j=>PRM.packs.includes('performance')?5:ECO.up[j]||0;
-function pfSet(){const ok=S.pf&&!net.live&&R.m!==9;for(const c of cars)if(ok&&(c.i===0||c.i===1&&nLoc()===2)){c.k={};PRF.forEach((p,j)=>{c.k[p[0]]=1+(p[5]==='+'?1:-1)*p[4]*upL(j)/100})}}
+// Seul contre des robots, les adversaires suivent en partie ta progression : rien en Débutant, la moitié en Légende.
+// Seulement la vitesse et l'accélération : mesuré sur des matchs simulés, les autres réglages gênent leur conduite.
+const partBot=()=>clamp((LV.ai-.4)*.75,0,.5);
+function pfSet(){
+  if(!S.pf||net.live||R.m===9)return;const duo=nLoc()===2,moy=PRF.reduce((a,_,j)=>a+upL(j),0)/5,q=partBot()*moy/100;
+  for(const c of cars){
+    if(c.i===0||c.i===1&&duo){c.k={};PRF.forEach((p,j)=>{c.k[p[0]]=1+(p[5]==='+'?1:-1)*p[4]*upL(j)/100})}
+    else if(!duo&&c.t===1&&q)c.k={...K1,v:1+PRF[0][4]*q,a:1+PRF[1][4]*q};
+  }
+}
+// ----- voitures des robots : pièces au hasard, et un style fixe pour chaque chef de la carrière -----
+const VN=(k,s,c)=>VB[k]+s*5+c;
+const CHEF=[{n:['Boulon','Bolt'],sk:5,kt:{a:VN('a',1,1),j:VN('j',2,2),k:VN('k',6,1),o:VN('o',0,1),m:VN('m',4,1),h:4}},{n:['Le Baron','The Baron'],sk:4,kt:{a:VN('a',6,1),j:VN('j',1,4),k:VN('k',7,4),o:VN('o',5,4),m:VN('m',8,1),h:-6,l:6}},{n:['Yéti','Yeti'],sk:7,kt:{a:1,j:VN('j',9,2),k:VN('k',4,2),o:VN('o',4,2),m:VN('m',6,0),r:5}},{n:['Phénix','Phoenix'],sk:6,kt:{a:VN('a',5,3),j:VN('j',5,3),k:VN('k',9,4),o:VN('o',4,4),m:VN('m',3,2),l:6}},{n:['La Légende','The Legend'],sk:3,kt:{a:VN('a',2,3),j:VN('j',6,3),k:VN('k',2,3),o:VN('o',6,3),m:VN('m',1,2),f:VN('f',3,2),w:6,h:-4}}];
+function botAuto(){
+  const al=n=>Math.floor(Math.random()*n),kt={};
+  for(const k in VB){if(Math.random()<.35)continue;const i=al(ATM[k]);kt[k]=i>=VB[k]-1&&k!=='f'?i+1:i}   // le numéro sauté est celui des packs payants
+  if(kt.f>=VB.f&&[1,8].includes(vari('f',kt.f).s))kt.f=0;   // trop pâles : on doit reconnaître l'équipe
+  for(const[k]of FRM)kt[k]=al(13)-6;return{sk:al(8),kt:ktIn(kt)};
+}
+function botPrep(){
+  botK=[];if(net.live||R.b===2)return;for(let i=nLoc()===2?2:1;i<6;i++)botK[i]=botAuto();
+  if(R.m===3&&CUR.st%6===5){const c=CHEF[CUR.st/6|0];botK[1]={n:c.n,sk:c.sk,kt:ktIn(c.kt)}}
+}
 
 // ----- 3D : pièces ajoutées sur la voiture. X : outils et mesures donnés par buildCar -----
 function atelier3(kt,X){
@@ -1569,7 +1608,7 @@ function pAtelier(){
     return h+`<div class='pfs'>${PRF.map((p,j)=>{const l=upL(j),m=l>=5,x=PRX[l],e=n=>p[5]+' '+p[4]*n+' %';return `<button data-up='${j}' class='pfr ${m?'mx':''} ${!m&&ECO.c<x?'no':''}'><i>${p[1]}</i><span><b>${Z(p[2],p[3])}</b><u>${[1,2,3,4,5].map(n=>`<s class='${n<=l?'y':''}'></s>`).join('')}</u><small>${l?e(l):Z('D’origine','Stock')}${m?'':' → '+e(l+1)}</small></span>${m?`<em>✓ Max</em>`:arm==='up'+j?`<em class='ar'>${Z('Confirmer ?','Confirm?')}</em>`:coin(x)}</button>`}).join('')}</div>
     ${!all&&pk('performance')?`<button data-prem='performance' class='py'>💎 ${Z('Tout au maximum','Max everything')} · ${eur(CATL.packs.performance)}</button>`:''}
     <div class='ch'><button data-pfo='1' class='${S.pf?'on':''}'>${Z('Améliorations actives','Upgrades on')}</button><button data-pfo='0' class='${S.pf?'':'on'}'>${Z('Voiture d’origine','Stock car')}</button></div>
-    <p>${Z('Elles comptent contre l’ordinateur et à deux sur le même écran, où elles valent pour les deux joueurs. En ligne et dans le défi de la semaine, toutes les voitures sont identiques : on ne peut pas y acheter la victoire.','They count against the computer and in split screen, where both players get them. Online and in the weekly challenge all cars are identical: you cannot buy a win there.')}</p>`;
+    <p>${Z('Elles comptent contre l’ordinateur et à deux sur le même écran, où elles valent pour les deux joueurs. Dans les niveaux difficiles, les robots adverses progressent aussi un peu avec toi. En ligne et dans le défi de la semaine, toutes les voitures sont identiques : on ne peut pas y acheter la victoire.','They count against the computer and in split screen, where both players get them. At high difficulty, opposing bots also improve a little with you. Online and in the weekly challenge all cars are identical: you cannot buy a win there.')}</p>`;
   }
   if(atc==='z'){
     const o=own('z',1),q=inShop('z',1);
@@ -1685,7 +1724,7 @@ const mesDonnees=()=>({x:xpTotal,q:readStats(),e:ECO,s:{sk:S.sk,cl:S.cl,tr:S.tr,
 // Fusion sans perte : on garde le meilleur des deux appareils.
 function fusion(d,tenue){
   if(!d||typeof d!=='object')return;const a=ECO,b=litEco(d.e||{}),M=Math.max,ml=(x,y)=>x.map((v,i)=>M(v||0,y[i]||0)),per=(x,y,k,v)=>!x?y:!y?x:x[k]===y[k]?Object.assign({},x,{[v]:M(x[v],y[v])}):x[k]>y[k]?x:y;
-  ECO=Object.assign({},a,{c:M(a.c,b.c),buy:[...new Set([...a.buy,...b.buy])],st:ml(a.st,b.st),dr:ml(a.dr,b.dr),cup:M(a.cup,b.cup),up:ml(a.up,b.up),best:M(a.best,b.best),tn:a.tn||b.tn,wk:per(a.wk,b.wk,'s','b'),ss:per(a.ss,b.ss,'n','p'),day:a.day&&b.day&&a.day.d===b.day.d?{d:a.day.d,p:ml(a.day.p,b.day.p)}:a.day||b.day});
+  ECO=Object.assign({},a,{c:M(a.c,b.c),buy:[...new Set([...a.buy,...b.buy])],st:ml(a.st,b.st),dr:ml(a.dr,b.dr),cup:M(a.cup,b.cup),up:ml(a.up,b.up),best:M(a.best,b.best),tn:a.tn||b.tn,wk:per(a.wk,b.wk,'s','b'),ss:per(a.ss,b.ss,'n','p'),dq:per(a.dq,b.dq,'d','n'),day:a.day&&b.day&&a.day.d===b.day.d?{d:a.day.d,p:ml(a.day.p,b.day.p)}:a.day||b.day});
   xpTotal=M(xpTotal,intIn(d.x,0,1e9,0));const q=readStats(),r=d.q||{};for(const k in q)q[k]=M(+q[k]||0,intIn(r[k],0,1e9,0));
   try{localStorage.setItem('fc_xp',String(xpTotal));localStorage.setItem('fc_stats',JSON.stringify(q));localStorage.setItem('fc_eco',JSON.stringify(ECO))}catch(e){}
   if(tenue&&d.s){const s=d.s,n=(v,m,z)=>intIn(v,0,m,z);S.sk[0]=n(s.sk&&s.sk[0],10,0);S.cl[0]=n(s.cl&&s.cl[0],PAL.length-1,0);S.tr=n(s.tr,TRL.length-1,0);S.ex=n(s.ex,6,0);S.bl=n(s.bl,BSK.length-1,0);S.hn=n(s.hn,4,0);if(s.kt)S.kt[0]=ktIn(s.kt)}
@@ -1771,11 +1810,12 @@ function home(){
    <button class='p' data-h='p'><i>▶</i><span><b>${T('play')}</b><small>${T('m'+S.mode)} · ${recap()}</small></span></button>
    ${btn('0','🎮',T('tg'),Z('10 façons de jouer','10 ways to play'))}${btn('5','🗺️',T('m3'),progress(3))}${btn('10','🏅',T('m9'),Z(defi().n,defi().en))}${ONL()?btn('2','🌐',T('on'),Z('Un ami ou un inconnu','A friend or a stranger')):''}${btn('8','🛒',T('shop'),coin(ECO.c))}${btn('4','🚗',T('gar'),Z('Voiture, couleur, effets','Car, colour, effects'))}${btn('12','🔧',Z('Atelier','Workshop'),Z('Carrosserie, forme, vitesse','Bodywork, shape, speed'))}${btn('9','⚙️',T('set'),Z('Commandes, son, tutoriel','Controls, sound, tutorial'))}</div>
   <div class='hr'><div class='pn pf'><div class='rg' style='--p:${p*360}deg'><b>${lv}</b></div><div><b>${esc(S.nm[0]||T('p1'))}</b><small>${xpTotal%XP_PER_LEVEL} / ${XP_PER_LEVEL} XP</small>${coin(ECO.c)}</div></div>
+   <div class='pn qd'><h4>🎁 ${Z('Récompense du jour','Daily reward')}</h4><div class='qj'>${QUO.map((g,i)=>{const a=(quoOk()?quoN():quoN()-1)%7,f=i<a||i===a&&!quoOk();return `<span class='${f?'ok':i===a?'nx':''}'>${f?'✓':g}</span>`}).join('')}</div>${quoOk()?`<button data-q='1'><b>${Z('Prendre','Claim')} +${QUO[quoN()%7]}</b></button>`:`<small>${Z('Demain : ','Tomorrow: ')}+${QUO[quoN()%7]}. ${Z('Un jour manqué ne fait rien perdre.','Missing a day loses nothing.')}</small>`}</div>
    <div class='pn'><h4>${Z('Missions du jour','Daily missions')}</h4>${today().map(q=>`<div class='mi ${q.v>=q.m[1]?'ok':''}'><i>${q.m[5]}</i><span>${Z(q.m[3],q.m[4])}<u><s style='width:${q.v/q.m[1]*100}%'></s></u></span>${q.v>=q.m[1]?'<b>✓</b>':coin(q.m[2])}</div>`).join('')}</div>
    <div class='pn sm'><span><b>${q.wins}</b>${Z('victoires','wins')}</span><span><b>${q.goalsFor}</b>${Z('buts','goals')}</span><span><b>${stars()}</b>${Z('étoiles','stars')}</span></div>
    <small class='pdn'>${pd?'🎮 '+Z('Manette prête','Controller ready'):Z('Branche une manette et appuie sur un bouton','Plug in a controller and press a button')}</small></div>`;
 }
-hm.onclick=e=>{const b=e.target.closest('button');if(!b)return;ac();if(b.dataset.h==='p')startFromHome();else openMenu(+b.dataset.h)};
+hm.onclick=e=>{const b=e.target.closest('button');if(!b)return;ac();if(b.dataset.q){const g=quoPrend();home();focusFirst();if(g){tone(780,.2,'triangle',.2,sg,1560);showReactionToast('🎁 +'+g+Z(' pièces',' coins'))}return}if(b.dataset.h==='p')startFromHome();else openMenu(+b.dataset.h)};
 function openMenu(t){if(t!==8&&cat==='p')cat='';homeOpen=false;hm.style.display='none';menuOpen=true;tab=t;arm=null;const m=$('menu');m.style.display='block';m.scrollTop=0;menu();if(started)return;focusFirst()}
 function closeMenu(){menuOpen=false;$('menu').style.display='none';if(!started)toHome()}
 function launch(){
@@ -1799,7 +1839,7 @@ function pCareer(){
   const w=world<0?nextSt()/6|0:world;
   return `<div class='wl'>${WN.map((n,i)=>{const s=CAR.slice(i*6,i*6+6).reduce((a,_,k)=>a+star(i*6+k),0);return `<button data-wd='${i}' class='w${i} ${w===i?'on':''}'>${open(i*6)?'':'🔒 '}<b>${Z(...n)}</b><small>★ ${s} / 18</small></button>`}).join('')}</div>
   <div class='sts'>${CAR.slice(w*6,w*6+6).map((c,k)=>{const i=w*6+k,ok=open(i),x=muTxt(c[6]);return `<button data-w='${i}' ${ok?'':'disabled'} class='st w${w} ${k===5?'boss':''} ${ok&&!star(i)?'nx':''}'><u>${i+1}</u><span><b>${Z(c[0],c[1])}</b><small>${c[2]==='p'?Z('Premier à 3','First to 3'):c[5]+' min'} · ${c[3]} vs ${c[3]}${x?' · '+x:''}</small><small>★★★ ${OBJ(c[7])}</small></span>${ok?stx(star(i)):"<span class='sx'>🔒</span>"}</button>`}).join('')}</div>
-  <p>★ ${Z('gagne','win')} &nbsp; ★★ ${Z('gagne avec 2 buts d’écart','win by 2 goals')} &nbsp; ★★★ ${Z('réussis aussi l’objectif. Chaque nouvelle étoile rapporte 40 pièces.','also complete the objective. Each new star earns 40 coins.')}</p>`;
+  <p>★ ${Z('gagne','win')} &nbsp; ★★ ${Z('gagne avec 2 buts d’écart','win by 2 goals')} &nbsp; ★★★ ${Z('réussis aussi l’objectif. Chaque nouvelle étoile rapporte 60 pièces.','also complete the objective. Each new star earns 60 coins.')}</p>`;
 }
 function pCup(){
   const t=ECO.tn,nm=i=>Z(...TEAMS[i]);let h='';
@@ -1810,7 +1850,7 @@ function pCup(){
   ${run?`<div class='go'><button data-tn='go'>▶ ${RN()[t.w.length]} <small>${Z('contre ','vs ')+nm(tnOpp())}</small></button></div>`:''}
   ${sec(Z('Coupes','Cups'),`<div class='mds'>${CUP.map((c,i)=>`<button class='cd' data-tn='${i}' ${i>ECO.cup?'disabled':''}><i>${c[2]}</i><b>${Z(c[0],c[1])}</b><small>${i>ECO.cup?'🔒 '+Z('Gagne la coupe précédente','Win the previous cup'):arm==='tn'+i?Z('Appuie encore : le tournoi en cours sera perdu','Press again: the current tournament will be lost'):Z('3 matchs à élimination','3 knockout matches')}</small>${coin(c[4])}</button>`).join('')}</div>`)}`;
 }
-const pDrill=()=>`<h2 class='tt'>${T('m7')}</h2><div class='mds'>${DRL.map((d,i)=>`<button class='cd' data-dr='${i}'><i>${d.e}</i><b>${Z(...d.n)}</b><small>${d.sv?Z('Protège ton but 5 fois','Protect your goal 5 times'):Z('5 essais pour marquer','5 tries to score')}</small>${stx(ECO.dr[i]||0)}</button>`).join('')}</div><p>${Z('3 réussites = ★, 4 = ★★, 5 = ★★★. Chaque nouvelle étoile rapporte 30 pièces.','3 successes = ★, 4 = ★★, 5 = ★★★. Each new star earns 30 coins.')}</p>`;
+const pDrill=()=>`<h2 class='tt'>${T('m7')}</h2><div class='mds'>${DRL.map((d,i)=>`<button class='cd' data-dr='${i}'><i>${d.e}</i><b>${Z(...d.n)}</b><small>${d.sv?Z('Protège ton but 5 fois','Protect your goal 5 times'):Z('5 essais pour marquer','5 tries to score')}</small>${stx(ECO.dr[i]||0)}</button>`).join('')}</div><p>${Z('3 réussites = ★, 4 = ★★, 5 = ★★★. Chaque nouvelle étoile rapporte 45 pièces.','3 successes = ★, 4 = ★★, 5 = ★★★. Each new star earns 45 coins.')}</p>`;
 const swatch=(k,i)=>ATK[k]||k==='z'||k==='v'?atSw(k,i):k==='c'?`<i style='background:${PAL[i]}'></i>`:k==='t'?`<i class='tr' style='background:${i===2?'linear-gradient(90deg,#f44,#fd4,#4f6,#4cf,#c5f)':i===7?'linear-gradient(90deg,#ff7a1e,#7fe3ff)':TRP[i]?`linear-gradient(90deg,${TRP[i].join()})`:`linear-gradient(90deg,transparent,${TRL[i]})`}'></i>`:k==='s'?carSvg(i):k==='b'?`<i class='bl' style='background:radial-gradient(circle at 35% 30%,#fff,${['#c4d2e0','#ff9a4d','#2fd8f0','#ffc93a','#c34dff','#d63a08','#3f5cff','#a8ecff','#cfe6f5','#f58ab8','#ff4f62','#ff8a1e'][i]} 60%,#0006)'></i>`:`<i class='mo'>${k==='e'?['💥','🎊','🎆','⭕','🌪️','💗','👑'][i]:['📯','🎺','🚚','👾','👑'][i]}</i>`;
 function carSvg(i){const B=BODY[i],p=a=>a.map((q,j)=>(j?'L':'M')+q[0]+' '+(58-q[1])).join('')+'Z',c=PAL[S.cl[0]];return `<svg viewBox='-74 0 148 82'><path d='${p(B.c)}' fill='#7fd0ff'/><path d='${p(B.b)}' fill='${c}' stroke='#0006' stroke-width='2'/>${[-36,34].map((x,j)=>`<circle cx='${x}' cy='${72-B.w[j]*.7}' r='${B.w[j]*.85}' fill='#0b1018'/><circle cx='${x}' cy='${72-B.w[j]*.7}' r='${B.w[j]*.42}' fill='#cfd8e2'/>`).join('')}</svg>`}
 const allOf=k=>({s:[0,1,2,3],c:[0,1,2,3,4,5,6],t:[0],e:[0],b:[0],h:[0]})[k].concat(RWD.filter(r=>r[1]===k).map(r=>r[2]),SHOP.filter(q=>q.k===k).map(q=>q.i),SAIS.flatMap(s=>s.i).filter(q=>q.k===k&&(own(q.k,q.i)||saison().i.includes(q))).map(q=>q.i),Object.keys(PACK).filter(p=>PRM.packs.includes(p)||CATL&&CATL.packs[p]).flatMap(p=>PACK[p].i.filter(x=>x[0]===k).map(x=>x[1])));
@@ -1990,7 +2030,7 @@ function netDo(a){
 // Personne ne répond depuis 12 s (onglet caché, réseau coupé) : on ne laisse pas le joueur bloqué.
 setInterval(()=>{if(net.live&&performance.now()-net.vu>12000&&!document.hidden){quitNet();showReactionToast(Z('L’autre joueur ne répond plus','The other player stopped responding'))}},1000);
 function netFin(){   // gains d'un match en ligne, chacun chez soi
-  if(net.fini)return;net.fini=true;const m=me(),d=score[m]-score[1-m],g=score[m]*10+(d>0?60:10);ECO.c+=g;eco();saiAdd(g);showReactionToast(Z('Match en ligne : +','Online match: +')+g+Z(' pièces',' coins'));
+  if(net.fini)return;net.fini=true;const m=me(),d=score[m]-score[1-m],g=score[m]*15+(d>0?90:25);ECO.c+=g;eco();saiAdd(Math.round(g/1.5));showReactionToast(Z('Match en ligne : +','Online match: +')+g+Z(' pièces',' coins'));
 }
 function onl(){
   const w=netE!=='';return `<h3>${T('on')}</h3><p>${Z('Un contre un, en temps réel. Pas de discussion écrite : seulement des réactions en images.','One on one, in real time. No text chat: only picture reactions.')}</p>${w?`<button data-net='stop'>${Z('Annuler','Cancel')}</button>`:`<div class='mds'><button data-net='rapide' class='cd k0'><i>⚡</i><b>${Z('Match rapide','Quick match')}</b><small>${Z('Contre un joueur au hasard','Against a random player')}</small></button><button data-net='cree' class='cd k5'><i>🤝</i><b>${Z('Inviter un ami','Invite a friend')}</b><small>${Z('Crée un code à lui donner','Creates a code to share')}</small></button></div><div class='rt'><input id='nc' type='text' maxlength='8' autocomplete='off' placeholder='ABC234' aria-label='${Z('Code du salon','Room code')}'><button data-net='code'>${T('nj')}</button></div>`}<p class='cde' role='status'><b id='ns'>${esc(net.msg)}</b></p>`;

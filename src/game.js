@@ -3,13 +3,13 @@ let last=0,acc=0,statsSaved=false,msgColor='#ffffff',camCut=true,apPrev=false,en
 const lob=()=>homeOpen||menuOpen&&!started;   // écrans d'accueil et de menu hors partie
 const nLoc=()=>net.live?1:(S.loc===2&&!R.solo?2:1),me=()=>net.role==='g'?1:0;
 function useAI(){return nLoc()<2&&!net.live&&R.b!==2}
-function nameOf(c){return c.i<2?teamName(c.t):['Turbo','Piston','Gomme','Boulon'][c.i-2]||'Bot'}
+function nameOf(c){if(botK[c.i]&&botK[c.i].n)return Z(...botK[c.i].n);return c.i<2?teamName(c.t):['Turbo','Piston','Gomme','Boulon'][c.i-2]||'Bot'}
 function build(){const solo=R.b===2&&!net.live&&nLoc()<2;setup(net.live||R.b===2?1:R.n,solo);cars.forEach(c=>c.inf=(R.b===2||MU.inf)&&!net.live);pfSet();camCut=true}
-function newGame(){applyRules(rules());net.fini=false;if(R.m===9)defiStart();RES=null;endUI(false);score=[0,0];time=R.dur;ot=false;feed=[];statsSaved=false;msgColor='#ffffff';msg='';lastGoal=null;
+function newGame(){applyRules(rules());botPrep();net.fini=false;if(R.m===9)defiStart();RES=null;endUI(false);score=[0,0];time=R.dur;ot=false;feed=[];statsSaved=false;msgColor='#ffffff';msg='';lastGoal=null;
   try{oppC=useAI()||net.live?randomOpponentColor():-1;look()}catch(e){}
   build();cars.forEach(c=>c.pj=true);state='intro';st=R.b===2&&!net.live?1:3;mvp=null;if(R.m===7)drillPlace()}
-let mvp=null,oppC=-1;
-function attract(){applyRules({b:0,m:0,first:5,n:2,dur:300,xp:1,mu:{}});oppC=-1;score=[0,0];time=300;ot=false;feed=[];setup(1,true);place(cars[0],0,0,0);ball.p=[-110,RB,-310];cars[0].inf=false;state='play';camCut=true;look()}
+let mvp=null,oppC=-1,botK=[];   // botK : voiture et pièces de chaque robot, tirées au début du match
+function attract(){botK=[];applyRules({b:0,m:0,first:5,n:2,dur:300,xp:1,mu:{}});oppC=-1;score=[0,0];time=300;ot=false;feed=[];setup(1,true);place(cars[0],0,0,0);ball.p=[-110,RB,-310];cars[0].inf=false;state='play';camCut=true;look()}
 function endGame(){state='end';endT=0;mvp=cars.slice().sort((a,b)=>b.pts-a.pts)[0];const w=score[0]===score[1]?-1:score[0]>score[1]?0:1;msgColor=w<0?'#ffffff':COL[w];msg=w<0?T('draw'):teamName(w)+' '+T('wins');cars.forEach(c=>c.on=false);finishStats();finish();fx(null,'end')}
 
 // ===== Commandes =====
@@ -172,14 +172,23 @@ function buildCar(col,sk,kt){
   const wh=[];[[wx[0],-1,0],[wx[0],1,0],[wx[1],-1,1],[wx[1],1,1]].forEach(q=>{const r=B.w[q[2]],piv=new THREE.Group(),sp=new THREE.Group();piv.position.set(q[0],r-17,q[1]*(B.W/2+1));
     const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,15,20),dark);t.rotation.x=Math.PI/2;t.castShadow=true;sp.add(t);if(kt.j)sp.add(jante(kt.j,r,mat,col,gold));else{const h=new THREE.Mesh(new THREE.CylinderGeometry(r*.58,r*.58,16,6),mat(0xcfd8e2,{metalness:.8}));h.rotation.x=Math.PI/2;sp.add(h)}piv.add(sp);G.add(piv);wh.push({piv,sp,f:!q[2]})});
   const gl=new THREE.Mesh(new THREE.PlaneGeometry(150,110),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,map:softTex()}));gl.rotation.x=-Math.PI/2;gl.position.y=-15.5;G.add(gl);
+  souder(G,[fl,gl]);wh.forEach(w=>{w.sp.children.filter(o=>o.isGroup).forEach(j=>{j.updateMatrix();j.children.slice().forEach(o=>w.sp.add(o));w.sp.remove(j)});souder(w.sp,[])});
   G.userData={fl,wh,gl,kl};G.matrixAutoUpdate=false;return G;
+}
+// Réunit les morceaux de même matière : une voiture très décorée se dessine aussi vite qu'une simple.
+function souder(G,sauf){
+  const M=new Map();for(const o of G.children.slice())if(o.isMesh&&!sauf.includes(o)){if(!M.has(o.material))M.set(o.material,[]);M.get(o.material).push(o)}
+  M.forEach((l,m)=>{
+    const g3=l.map(o=>{o.updateMatrix();const a=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();a.applyMatrix4(o.matrix);o.geometry.dispose();G.remove(o);return a}),n=g3.reduce((a,b)=>a+b.attributes.position.count,0),r=new THREE.BufferGeometry();
+    for(const k of['position','normal']){const t=new Float32Array(n*3);let i=0;for(const q of g3){t.set(q.attributes[k].array,i);i+=q.attributes[k].array.length}r.setAttribute(k,new THREE.BufferAttribute(t,3))}
+    const o=new THREE.Mesh(r,m);o.castShadow=true;G.add(o)});
 }
 let _st;function softTex(){if(_st)return _st;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),r=x.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(1,'#fff0');x.fillStyle=r;x.fillRect(0,0,64,64);return _st=new THREE.CanvasTexture(c)}
 function look(){
   for(let i=0;i<2;i++)COL[i]=PAL[net.live?(i===me()?S.cl[0]:oppC>=0?oppC:S.cl[1]):i===1&&oppC>=0?oppC:S.cl[i]];
   if(!R3D)return;
   carM.forEach(m=>{scene.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})});carM=[];
-  for(let i=0;i<6;i++){const m=buildCar(COL[i%2],i<2?(net.live?(i===me()?S.sk[0]:net.osk||0):S.sk[i]):(S.sk[i%2]+(i>>1))%4,i>1?null:net.live?(i===me()?S.kt[0]:net.okt):i&&nLoc()<2?null:S.kt[i]);m.visible=false;scene.add(m);carM.push(m);trails[i].mat.color.set(COL[i%2])}
+  for(let i=0;i<6;i++){const m=buildCar(COL[i%2],botK[i]?botK[i].sk:i<2?(net.live?(i===me()?S.sk[0]:net.osk||0):S.sk[i]):(S.sk[i%2]+(i>>1))%4,botK[i]?botK[i].kt:i>1?null:net.live?(i===me()?S.kt[0]:net.okt):i&&nLoc()<2?null:S.kt[i]);m.visible=false;scene.add(m);carM.push(m);trails[i].mat.color.set(COL[i%2])}
   arenaColors();paintGrass(S.th);
 }
 let sides=[],goalMats=[[],[]];
