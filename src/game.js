@@ -5,7 +5,7 @@ const nLoc=()=>net.live?1:(S.loc===2&&!R.solo?2:1),me=()=>net.role==='g'?1:0;
 function useAI(){return nLoc()<2&&!net.live&&R.b!==2}
 function nameOf(c){if(botK[c.i]&&botK[c.i].n)return Z(...botK[c.i].n);return c.i<2?teamName(c.t):['Turbo','Piston','Gomme','Boulon'][c.i-2]||'Bot'}
 function build(){const solo=R.b===2&&!net.live&&nLoc()<2;setup(net.live||R.b===2?1:R.n,solo);cars.forEach(c=>c.inf=(R.b===2||MU.inf)&&!net.live);pfSet();camCut=true}
-function newGame(){applyRules(rules());botPrep();net.fini=false;if(R.m===9)defiStart();RES=null;endUI(false);score=[0,0];time=R.dur;ot=false;feed=[];statsSaved=false;msgColor='#ffffff';msg='';lastGoal=null;
+function newGame(){applyRules(rules());botPrep();net.fini=false;if(R.m===9)defiStart();RES=null;clip=null;endUI(false);score=[0,0];time=R.dur;ot=false;feed=[];statsSaved=false;msgColor='#ffffff';msg='';lastGoal=null;
   try{oppC=useAI()||net.live?randomOpponentColor():-1;look()}catch(e){}
   build();cars.forEach(c=>c.pj=true);state='intro';st=R.b===2&&!net.live?1:3;mvp=null;if(R.m===7)drillPlace()}
 let mvp=null,oppC=-1,botK=[];   // botK : voiture et pièces de chaque robot, tirées au début du match
@@ -60,11 +60,11 @@ function update(){
   if(ordT>0)ordT-=dt;
   if(state==='end'){endT+=dt;if(!net.live){if(endT>1.2)endUI(true);return}const p=press1();if(endT>1.5&&p)newGame();return}
   if(state==='intro'){const a=Math.ceil(st);st-=dt;if(Math.ceil(st)!==a&&st>0)fx(null,'tick');if(st<=0){state='play';goT=.9;fx(null,'go')}return}
-  if(state==='replay'){repI+=.8/2;const p=press1();
+  if(state==='replay'){if(clipOn()){clipPas();return}repI+=.8/2;const p=press1();
     if(!repBoom&&repI>=goalIdx){repBoom=true;burst3(lastGoal.t,rec[Math.max(0,goalIdx-1)].b);fx(null,'boom')}
     if(repI>=repN||p)afterGoal();else applyRep();return}
   if(goT>0)goT-=dt;
-  if(state==='goal'){sim(dt,ctrl);record();st-=dt;if(st<=0){if(S.rep&&!net.live&&R.m!==7&&rec.length>60&&goalIdx>30){state='replay';repI=Math.max(0,goalIdx-260);repN=Math.min(rec.length-1,goalIdx+75);repBoom=false;camCut=true;apPrev=true}else afterGoal()}return}
+  if(state==='goal'){sim(dt,ctrl);record();st-=dt;if(st<=0){clipGarde();if(S.rep&&!net.live&&R.m!==7&&rec.length>60&&goalIdx>30){state='replay';repI=Math.max(0,goalIdx-260);repN=Math.min(rec.length-1,goalIdx+75);repBoom=false;camCut=true;apPrev=true}else afterGoal()}return}
   if(clk||R.b)clk+=dt;
   if(R.b===0&&clk){if(ot)time+=dt;else{const t0=Math.ceil(time);time=Math.max(0,time-dt);if(time<10&&Math.ceil(time)!==t0)fx(null,'tick')}}
   sim(dt,ctrl);record();
@@ -384,7 +384,8 @@ function draw(){
   if(goT>0&&state==='play'){g.globalAlpha=Math.min(1,goT*2);g.font=F(86);txt(T('go'),W/2,H*.5,'#ffe08a',10);g.globalAlpha=1}
   if(R.b===0&&!ot&&state==='play'&&time<=0){g.font=F(24);txt('0:00',W/2,H*.2,'#ff6b5a')}
   if(state==='goal'){g.fillStyle='#05080fb0';g.fillRect(0,H*.36,W,96*u);let z=46;g.font=F(z);while(g.measureText(msg).width>W*.92&&z>16)g.font=F(z-=3);txt(msg,W/2,H*.36+50*u,msgColor,7);if(goalSpd&&!net.live||net.role==='h'){g.font='800 '+F(16,'system-ui,sans-serif');txt(goalSpd+' km/h',W/2,H*.36+80*u,'#fff',4)}}
-  if(state==='replay'){g.font=F(20);txt('● '+T('rpl'),W/2,H-52*u,'#ff6b5a');g.font='700 '+F(12,'system-ui,sans-serif');txt(T('skip'),W/2,H-30*u,'#fff',3)}
+  if(clipOn()){g.font=F(20);txt('● '+Z('Je filme ton but…','Filming your goal…'),W/2,H-40*u,'#ff6b5a')}
+  else if(state==='replay'){g.font=F(20);txt('● '+T('rpl'),W/2,H-52*u,'#ff6b5a');g.font='700 '+F(12,'system-ui,sans-serif');txt(T('skip'),W/2,H-30*u,'#fff',3)}
   if(state==='end')board(W,H,u,F);
 }
 function board(W,H,u,F){

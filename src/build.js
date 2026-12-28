@@ -2,9 +2,24 @@ const fs=require('fs'),P=__dirname+'/';const V=fs.readFileSync(P+'v434.html','ut
 const L=(a,b)=>V.slice(a-1,b||a).join('\n');
 const rep=(s,...rs)=>{for(const[a,b]of rs){const n=s.split(a).length-1;if(n!==1)throw Error(n+' x '+a.slice(0,80));s=s.replace(a,()=>b)}return s};
 const src=f=>fs.readFileSync(P+f,'utf8');
+// Aperçu des liens partagés et installation : retirés des versions pour portails.
+const WEB=`<!--web-->
+<meta name="description" content="Foot-Caisse : du football en voiture, en 3D, dans le navigateur.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Foot-Caisse">
+<meta property="og:description" content="Du football en voiture, en 3D, gratuit et sans rien télécharger.">
+<meta property="og:image" content="https://bradleyefrei.github.io/Foot-caisse/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Une voiture orange face à un ballon géant dans un stade">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#050b17">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<!--/web-->`;
 let head=rep(L(45,156),
  [L(45,156).match(/<link[^>]*fonts\.googleapis\.com">\n<link[^>]*>/)[0],'<style>@font-face{font-family:Bungee;font-display:swap;src:url(data:font/woff2;base64,'+fs.readFileSync(P+'../vendor/bungee.woff2','base64')+') format("woff2")}</style>'],
- ['<title>Foot-Caisse — v4.3.4-dev</title>','<title>Foot-Caisse</title>\n<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'+encodeURIComponent(fs.readFileSync(P+'../logo.svg','utf8').replace(/\r?\n/g,''))+'">'],
+ ['<title>Foot-Caisse — v4.3.4-dev</title>','<title>Foot-Caisse</title>\n<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'+encodeURIComponent(fs.readFileSync(P+'../logo.svg','utf8').replace(/\r?\n/g,''))+'">\n'+WEB],
  ['<button id="mb" type="button">☰ MENU</button>','<button id="fs" type="button">⛶</button><button id="mb" type="button">☰ MENU</button>'],
  [L(141,144)+'\n',''],
  ['.hudTeam strong{','#menu h2{display:none}#matchHud .hudTeam,#matchHud .hudClock{flex:1 1 0}#home{background:radial-gradient(ellipse at 50% 42%,#0a2038c9,#06101d99 60%,#030711cc)!important}#wrap:fullscreen{width:100vw;max-height:none;height:100vh;border:0;border-radius:0}#reactionBar{left:16px!important;bottom:14px!important;transform:none!important;opacity:.55}#reactionBar:hover{opacity:1}#reactionBar button{width:30px!important;height:29px!important;font-size:16px!important}#c{cursor:default}\n.hudTeam strong{']);
@@ -50,7 +65,7 @@ const js=[
  L(633,635),`const LVS=[{ai:.3,g:650},{ai:.65,g:650},{ai:.65,g:270},{ai:1,g:650}];`,strings,rep(L(686,694),['S.sk[i],0,3,0)','S.sk[i],0,10,0)'],['S.cl[i],0,6,i)','S.cl[i],0,21,i)'],['S.lv,0,3,0)','S.lv,0,7,0)'],['S.mode,0,2,0)','S.mode,0,9,0)']),base,rep(L(695,697),[",deco,pts,FM,fwT=0;const camT={x:0,z:0};",';']),src('ui1.js'),L(698,703),src('modes.js'),src('tactile.js'),
  src('game.js').replace("(S.cam?95:115)","110"),
  'let xpTotal=0;'.slice(0,0)+react,rep(L(190),['PAL.map((_,i)=>i)','PAL.slice(0,7).map((_,i)=>i)'],['i!==S.cl[0] && i!==6','i!==S.cl[0]&&i!==6&&!(PROCHES[S.cl[0]]||[]).includes(i)']),rep(L(445,450),['  if(S.nm&&S.nm[team])',"  if(net.live){if(team!==me())return Z('Adversaire','Opponent');if(S.nm[0])return S.nm[0]}else if(S.nm&&S.nm[team])"],['(team===1&&oppC>=0)?oppC:S.cl[team]','net.live?S.cl[0]:(team===1&&oppC>=0)?oppC:S.cl[team]']),
- keys,ONL,src('atelier.js'),src('rewards.js'),src('saison.js'),src('compte.js'),tuto,"let homeOpen=true,homeT=performance.now();const hm=document.createElement('div');hm.id='home';$('wrap').appendChild(hm);",L(759,762),rep(L(764,777),["S.mode!==2&&!statsSaved","R.b!==2&&!statsSaved"]),src('bienvenue.js'),src('menu.js'),src('premium.js'),src('reseau.js'),src('portail.js'),L(891,892),DMs,rep(L(896,901),['Array.isArray(saved)&&saved.length?','Array.isArray(saved)&&(saved.length||!["gas","brake","jump","pause"].includes(a))?']),L(902,909),src('ui2.js'),pad,src('ui0.js'),hand,src('menu-clics.js'),
+ keys,ONL,src('atelier.js'),src('rewards.js'),src('saison.js'),src('compte.js'),tuto,"let homeOpen=true,homeT=performance.now();const hm=document.createElement('div');hm.id='home';$('wrap').appendChild(hm);",L(759,762),rep(L(764,777),["S.mode!==2&&!statsSaved","R.b!==2&&!statsSaved"]),src('bienvenue.js'),src('clip.js'),src('appli.js'),src('menu.js'),src('premium.js'),src('reseau.js'),src('portail.js'),L(891,892),DMs,rep(L(896,901),['Array.isArray(saved)&&saved.length?','Array.isArray(saved)&&(saved.length||!["gas","brake","jump","pause"].includes(a))?']),L(902,909),src('ui2.js'),pad,src('ui0.js'),hand,src('menu-clics.js'),
  `let pe2=false;setInterval(()=>{if(nLoc()<2)return;const p=pads()[1],d=!!(p&&S.map.cam.some(n=>p.buttons[n]&&p.buttons[n].pressed));if(d&&!pe2){S.bc[1]^=1;sv()}pe2=d},30);
 menuOpen=false;$('menu').style.display='none';attract();home();focusFirst();
 function loop(ts){
@@ -58,7 +73,7 @@ function loop(ts){
   while(acc>=1000/120&&n++<9){try{update()}catch(e){lastErr=e.message;console.error(e)}acc-=1000/120}
   document.body.classList.toggle('lob',lob());skinTick();pubTick();
   try{draw()}catch(e){lastErr=e.message;console.error(e)}
-  if(R3D){try{render3()}catch(e){lastErr=e.message;console.error('Rendu 3D, retour au mode 2D :',e);R3D=false;$('gl').style.display='none';$('renderBadge').textContent='2D MODE'}}
+  if(R3D){try{render3();clipTick()}catch(e){lastErr=e.message;console.error('Rendu 3D, retour au mode 2D :',e);R3D=false;$('gl').style.display='none';$('renderBadge').textContent='2D MODE'}}
 }
 let mnP=false;
 const MNP=['gas','brake','jump','boost','drift','cam','power','pause'];

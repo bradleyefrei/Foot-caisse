@@ -16,9 +16,9 @@ function home(){
    <div class='pn qd'><h4>🎁 ${Z('Récompense du jour','Daily reward')}</h4><div class='qj'>${QUO.map((g,i)=>{const a=(quoOk()?quoN():quoN()-1)%7,f=i<a||i===a&&!quoOk();return `<span class='${f?'ok':i===a?'nx':''}'>${f?'✓':g}</span>`}).join('')}</div>${quoOk()?`<button data-q='1'><b>${Z('Prendre','Claim')} +${QUO[quoN()%7]}</b></button>`:`<small>${Z('Demain : ','Tomorrow: ')}+${QUO[quoN()%7]}. ${Z('Un jour manqué ne fait rien perdre.','Missing a day loses nothing.')}</small>`}</div>
    <div class='pn'><h4>${Z('Missions du jour','Daily missions')}</h4>${today().map(q=>`<div class='mi ${q.v>=q.m[1]?'ok':''}'><i>${q.m[5]}</i><span>${Z(q.m[3],q.m[4])}<u><s style='width:${q.v/q.m[1]*100}%'></s></u></span>${q.v>=q.m[1]?'<b>✓</b>':coin(q.m[2])}</div>`).join('')}</div>
    <div class='pn sm'><span><b>${q.wins}</b>${Z('victoires','wins')}</span><span><b>${q.goalsFor}</b>${Z('buts','goals')}</span><span><b>${stars()}</b>${Z('étoiles','stars')}</span></div>
-   <small class='pdn'>${pd?'🎮 '+Z('Manette prête','Controller ready'):Z('Branche une manette et appuie sur un bouton','Plug in a controller and press a button')}</small></div>`;
+   <small class='pdn'>${pd?'🎮 '+Z('Manette prête','Controller ready'):Z('Branche une manette et appuie sur un bouton','Plug in a controller and press a button')}</small>${insPeut()?`<button data-i='1'><i>📲</i><span><b>${Z('Installer le jeu','Install the game')}</b></span></button>`:''}</div>`;
 }
-hm.onclick=e=>{const b=e.target.closest('button');if(!b)return;ac();if(b.dataset.q){const g=quoPrend();home();focusFirst();if(g){tone(780,.2,'triangle',.2,sg,1560);showReactionToast('🎁 +'+g+Z(' pièces',' coins'))}return}if(b.dataset.h==='p')startFromHome();else openMenu(+b.dataset.h)};
+hm.onclick=e=>{const b=e.target.closest('button');if(!b)return;ac();if(b.dataset.q){const g=quoPrend();home();focusFirst();if(g){tone(780,.2,'triangle',.2,sg,1560);showReactionToast('🎁 +'+g+Z(' pièces',' coins'))}return}if(b.dataset.i)insGo();else if(b.dataset.h==='p')startFromHome();else openMenu(+b.dataset.h)};
 function openMenu(t){if(t!==8&&cat==='p')cat='';homeOpen=false;hm.style.display='none';menuOpen=true;tab=t;arm=null;const m=$('menu');m.style.display='block';m.scrollTop=0;menu();if(started)return;focusFirst()}
 function closeMenu(){menuOpen=false;$('menu').style.display='none';if(!started)toHome()}
 function launch(){
@@ -73,7 +73,7 @@ function pSet(){
   return sub+`<div class='two'>${sec(Z('Joueurs','Players'),`<label class='ln'><span>${T('p1')}</span><input type='text' id='n0' maxlength='12' value='${esc(S.nm[0]||'')}'></label><label class='ln'><span>${T('p2')}</span><input type='text' id='n1' maxlength='12' value='${esc(S.nm[1]||'')}'></label>`+sl('lg',[['fr','Français'],['en','English']],S.lang,T('lang'))+sl('kb',[[0,T('kb0')],[1,T('kb1')]],S.kb,T('kb')))}
    ${sec(Z('Son','Sound'),rg('sv',0,100,Math.round(S.vol*100),T('vol'))+ck('mu',S.mus,T('mus'))+ck('vb',S.vib,T('vib')))}
    ${sec('Caméra',rg('cd',180,450,S.cd,T('cd'))+rg('fv',80,115,S.fv,T('fv'))+ck('cm',S.bc[0],T('cam'))+ck('rp',S.rep,T('rep'))+ck('hd',S.hd,T('hd'))).replace('Caméra',Z('Caméra et image','Camera and picture'))}
-   ${sec(Z('Statistiques','Statistics'),`<p>${esc($('statsText')?$('statsText').textContent:'')}</p><button data-do='rs'>${arm==='rs'?Z('Appuie encore pour confirmer','Press again to confirm'):Z('Remettre les matchs à zéro','Reset match record')}</button>`)}</div>`;
+   ${sec(Z('Statistiques','Statistics'),`<p>${esc($('statsText')?$('statsText').textContent:'')}</p><button data-do='rs'>${arm==='rs'?Z('Appuie encore pour confirmer','Press again to confirm'):Z('Remettre les matchs à zéro','Reset match record')}</button>`)}${insBloc()}</div>`;
 }
 const MT=()=>[[0,'🎮',T('tg')],[5,'🗺️',T('m3')],[10,'🏅',Z('Saison','Season')],[8,'🛒',T('shop')],[4,'🚗',T('gar')],[12,'🔧',Z('Atelier','Workshop')],[9,'⚙️',T('set')]],grp=t=>[6,7].includes(t)?0:[1,2,3,11].includes(t)?9:t;
 function menu(){
@@ -94,12 +94,13 @@ function endUI(on){
   if(r.m===3){if(r.next!=null)B.push(['nx',Z('Niveau suivant','Next level')]);B.push(['re',r.win?Z('Rejouer','Play again'):Z('Réessayer','Try again')],['5',T('m3')])}
   else if(r.m===4)B.push(...(r.next===0?[['re',Z('Match suivant','Next match')]]:[]),['6',Z('Voir le tableau','See the bracket')]);
   else if(r.m===7)B.push(['re',Z('Rejouer','Play again')],['7',T('m7')]);else if(r.m===9)B.push(['re',Z('Rejouer','Play again')],['10',Z('Classement','Leaderboard')]);else B.push(['re',Z('Rejouer','Play again')],['0',T('tg')]);
+  if(clipOk())B.push(['v','🎬 '+Z('Vidéo de mon but','Video of my goal')]);
   B.push(['h',Z('Accueil','Home')]);
   eb.innerHTML=`${r.m===3||r.m===7?`<div class='bs'>${stx(r.st)}</div>`:''}<div class='gl'>${r.L.map(l=>`<span>${l[0]} ${coin('+'+l[1])}</span>`).join('')}</div><div class='bt'>${B.map((b,i)=>`<button data-e='${b[0]}' class='${i?'':'p'}'>${b[1]}</button>`).join('')}</div>`;
   ebT=performance.now();eb.style.display='flex';const b=eb.querySelector('button');if(b)b.focus();if(r.sum)tone(1040,.2,'sine',.12,sg,1560);
 }
 eb.onclick=e=>{const b=e.target.closest('button');if(!b||performance.now()-ebT<800)return;   // un saut de trop ne relance pas la partie
-  ac();const v=b.dataset.e;if(v==='nx'){CUR.st=RES.next;launch()}else if(v==='re')launch();else if(v==='h')toHome();else{toHome();openMenu(+v)}};
+  ac();const v=b.dataset.e;if(v==='v')clipGo();else if(v==='nx'){CUR.st=RES.next;launch()}else if(v==='re')launch();else if(v==='h')toHome();else{toHome();openMenu(+v)}};
 
 // ----- garage 3D derrière les menus -----
 const LC={x:0};
@@ -126,7 +127,7 @@ function equip(k,i){
 }
 
 // ----- navigation manette et flèches -----
-const root=()=>Manette.ouvert?null:bvOn()?bv:pz.style.display==='flex'?pz:homeOpen?hm:menuOpen?$('menu'):eb.style.display==='flex'?eb:null;
+const root=()=>Manette.ouvert?null:bvOn()?bv:clVu()?cl:pz.style.display==='flex'?pz:homeOpen?hm:menuOpen?$('menu'):eb.style.display==='flex'?eb:null;
 const vis=r=>[...r.querySelectorAll('button,select,input')].filter(b=>!b.disabled&&b.offsetParent);
 function focusFirst(){const r=root();if(!r)return;const l=vis(r),b=l.find(x=>x.classList.contains('nx'))||l.find(x=>x.classList.contains('p'))||l.find(x=>x.classList.contains('on')&&!x.classList.contains('tb'))||l.find(x=>!x.closest('nav'))||l[0];if(b)b.focus({preventScroll:r===hm})}
 function move(dx,dy){
@@ -138,7 +139,7 @@ function move(dx,dy){
     const ov=dx?Math.max(0,q.top-Y,Y-q.bottom):Math.max(0,q.left-X,X-q.right),ce=dx?Math.abs(q.top+q.height/2-Y):Math.abs(q.left+q.width/2-X),s=al+ov*2.5+ce*.15;if(s<best){best=s;b=e}}
   if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
 }
-function back(){const r=root();if(r===bv)bvClose();else if(r===pz)togglePause(false);else if(r===$('menu'))closeMenu();else if(r===eb)toHome()}
+function back(){const r=root();if(r===bv)bvClose();else if(r===cl)clipFerme();else if(r===pz)togglePause(false);else if(r===$('menu'))closeMenu();else if(r===eb)toHome()}
 let nv={},nvT=0,nvR=null,nvD='';
 setInterval(()=>{
   const p=pads()[0],r=root(),n=performance.now();if(!p||wait){nv={all:1};return}

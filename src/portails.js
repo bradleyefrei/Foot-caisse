@@ -7,8 +7,9 @@ function zip(f){   // format ZIP minimal, noms en ASCII
     const a=Buffer.from('504b0304','hex'),b=Buffer.alloc(14);b.writeUInt32LE(p,10);L.push(a,h,N,c);C.push(Buffer.from('504b01021400','hex'),h,b,N);p+=30+N.length+c.length}
   const c=Buffer.concat(C),e=Buffer.alloc(22),n=Object.keys(f).length;e.write('504b0506','hex');e.writeUInt16LE(n,8);e.writeUInt16LE(n,10);e.writeUInt32LE(c.length,12);e.writeUInt32LE(p,16);return Buffer.concat([...L,c,e]);
 }
-const jeu=fs.readFileSync(R+'Foot-Caisse.html','utf8'),lic=Buffer.from(['three','bungee'].map(n=>fs.readFileSync(R+'vendor/'+n+'-LICENSE.txt','utf8')).join('\n\n----------\n\n'));
+const jeu=fs.readFileSync(R+'Foot-Caisse.html','utf8').replace(/<!--web-->[^]*?<!--\/web-->\r?\n/,''),lic=Buffer.from(['three','bungee'].map(n=>fs.readFileSync(R+'vendor/'+n+'-LICENSE.txt','utf8')).join('\n\n----------\n\n'));
 const commun={'three.min.js':fs.readFileSync(R+'vendor/three.min.js'),'licences.txt':lic};
+if(/manifest\.webmanifest|og:image/.test(jeu))throw Error('Balises du site restées dans la version portail');
 fs.mkdirSync(O,{recursive:true});
 const itch=une(une(jeu,CDN,'three.min.js'),"const PORTAIL='';","const PORTAIL='itch';");
 // CrazyGames : son kit doit être prêt avant le jeu, et la progression passe par sa sauvegarde.

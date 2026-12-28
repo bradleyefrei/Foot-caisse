@@ -4,7 +4,7 @@ const PUB={joue:false,faits:0,muet:false,pub:false};
 const pubSon=()=>{if(CG)try{PUB.muet=!!(CG.game.settings&&CG.game.settings.muteAudio)}catch(e){}setVol()};
 if(CG){try{CG.game.addSettingsChangeListener(pubSon)}catch(e){}pubSon()}
 function pubTick(){   // prévient le portail quand le joueur joue vraiment
-  if(!CG)return;const j=started&&!homeOpen&&!menuOpen&&!paused&&state!=='end'&&!PUB.pub;if(j===PUB.joue)return;PUB.joue=j;try{j?CG.game.gameplayStart():CG.game.gameplayStop()}catch(e){}
+  if(!CG)return;const j=started&&!homeOpen&&!menuOpen&&!paused&&state!=='end'&&!clipOn()&&!PUB.pub;if(j===PUB.joue)return;PUB.joue=j;try{j?CG.game.gameplayStart():CG.game.gameplayStop()}catch(e){}
 }
 function pubAvant(suite){   // une publicité entre deux matchs, jamais avant le premier ; le portail limite leur fréquence
   if(!CG||!PUB.faits){PUB.faits++;return suite()}

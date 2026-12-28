@@ -1,0 +1,17 @@
+{
+  "name": "Foot-Caisse",
+  "short_name": "Foot-Caisse",
+  "description": "Du football en voiture, en 3D.",
+  "lang": "fr",
+  "start_url": "Foot-Caisse.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#050b17",
+  "theme_color": "#050b17",
+  "categories": ["games", "sports"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/icone-pleine-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

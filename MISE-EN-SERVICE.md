@@ -94,3 +94,9 @@ N'écris jamais « Rocket League » dans le titre, la description, les mots-clé
 Pour le jeu en ligne : `node serveur/preparer.mjs`, puis `npx wrangler@4 dev`.
 
 Après un changement dans `src/` : `node src/build.js`, puis `node src/portails.js`.
+
+## Partage et installation
+
+- `partage.jpg` est l'image affichée quand quelqu'un partage le lien du jeu. Son adresse est écrite dans `index.html` et `src/build.js`. Si le jeu change d'adresse, corrige-la aux deux endroits.
+- `manifest.webmanifest`, `sw.js` et le dossier `icones/` rendent le jeu installable et jouable sans connexion. Garde-les à côté de `Foot-Caisse.html`. Si tu changes le moteur 3D, augmente aussi le numéro de `CACHE` dans `sw.js`.
+- La vidéo d'un but est créée sur l'appareil du joueur. Rien n'est envoyé au serveur.
